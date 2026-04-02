@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Course Manager</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
+
+</head>
+<body>
+
+<!-- Sidebar -->
+<!-- Mobile menu button -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()">
+  <i class="bi bi-list"></i>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="bi bi-play-fill"></i></div>
+    <div>
+      <div class="logo-text">LearnSpace</div>
+      <div class="logo-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Quản lý</div>
+  <a href="#" class="nav-item" onclick="showPage('scan')">
+    <i class="bi bi-folder-symlink"></i> Scan & Import
+  </a>
+  <a href="#" class="nav-item active" onclick="showPage('courses')">
+    <i class="bi bi-collection-play"></i> Khóa học
+  </a>
+
+  <div class="nav-section">Hệ thống</div>
+  <a href="dashboard.html" class="nav-item">
+    <i class="bi bi-speedometer2"></i> Dashboard
+  </a>
+  <a href="#" class="nav-item" onclick="showPage('settings')">
+    <i class="bi bi-gear"></i> Cài đặt
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">?</div>
+      <div style="min-width:0;flex:1">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-email" id="userEmail"></div>
+      </div>
+    </div>
+    <button class="btn-logout-full" onclick="confirmLogout()">
+      <i class="bi bi-box-arrow-right"></i> Đăng xuất
+    </button>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- ===== PAGE: SCAN ===== -->
+  <div id="page-scan" style="display:none">
+    <div class="page-header">
+      <h1 class="page-title"><i class="bi bi-folder-symlink me-2" style="color:var(--brand)"></i>Scan & Import khóa học</h1>
+      <p class="page-sub">Dán Folder ID từ Google Drive để tự động quét cấu trúc khóa học</p>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <div class="card-header-icon" style="background:#EEF0FF;color:var(--brand)"><i class="bi bi-search"></i></div>
+        <div>
+          <div class="card-title">Quét thư mục Google Drive</div>
+          <div class="card-sub">Folder ID lấy từ URL Drive: drive.google.com/drive/folders/<b>FOLDER_ID</b></div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Mode toggle -->
+        <div style="display:flex;gap:8px;margin-bottom:20px">
+          <button class="btn-brand" id="modeTabCourse" onclick="setScanMode('course')" style="flex:1;justify-content:center">
+            <i class="bi bi-collection-play"></i> Scan khóa học mới
+          </button>
+          <button class="btn-outline" id="modeTabSection" onclick="setScanMode('section')" style="flex:1;justify-content:center">
+            <i class="bi bi-folder-plus"></i> Thêm section vào khóa có sẵn
+          </button>
+        </div>
+
+        <!-- Mode: Khóa học mới -->
+        <div id="scanModeCourse">
+          <div class="folder-id-row">
+            <div style="flex:1.2">
+              <label class="form-label">Tên khóa học</label>
+              <input type="text" class="form-input" id="courseTitle" placeholder="VD: English Speaking Complete">
+            </div>
+            <div style="flex:2">
+              <label class="form-label">Folder ID (thư mục chứa các section)</label>
+              <input type="text" class="form-input input-mono" id="folderId" placeholder="Drive folder ID">
+            </div>
+            <button class="btn-brand" id="btnScan" onclick="startScan()">
+              <i class="bi bi-radar"></i> Quét
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode: Thêm section -->
+        <div id="scanModeSection" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:10px;align-items:end">
+            <div>
+              <label class="form-label">Khóa học đích</label>
+              <select class="form-input" id="secTargetCourse">
+                <option value="">-- Chọn khóa học --</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Tên section mới</label>
+              <input type="text" class="form-input" id="secTitle" placeholder="VD: 03 - Advanced Topics">
+            </div>
+            <div>
+              <label class="form-label">Folder ID (thư mục section)</label>
+              <input type="text" class="form-input input-mono" id="secFolderId" placeholder="Drive folder ID">
+            </div>
+            <button class="btn-brand" id="btnScanSec" onclick="startScan()">
+              <i class="bi bi-radar"></i> Quét
+            </button>
+          </div>
+        </div>
+
+        <!-- Tùy chỉnh nhận diện file (collapsible) -->
+        <details style="margin-top:18px">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-2);padding:6px 0;user-select:none;list-style:none;display:flex;align-items:center;gap:6px">
+            <i class="bi bi-sliders"></i> Tùy chỉnh nhận diện file
+            <i class="bi bi-chevron-down" style="font-size:11px;margin-left:auto"></i>
+          </summary>
+          <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;padding:14px;background:var(--surface-3);border-radius:var(--radius-sm)">
+            <div>
+              <label class="form-label">Từ khóa SRT tiếng Anh</label>
+              <input class="form-input input-mono" id="optSrtEn" value="_en" placeholder="_en">
+              <div style="font-size:11px;color:var(--text-3);margin-top:3px">Để trống = fallback (bắt mọi .srt còn lại)</div>
+            </div>
+            <div>
+              <label class="form-label">Từ khóa SRT tiếng Việt</label>
+              <input class="form-input input-mono" id="optSrtVi" value="_vi" placeholder="_vi">
+            </div>
+            <div>
+              <label class="form-label">Từ khóa SRT song ngữ</label>
+              <input class="form-input input-mono" id="optSrtViEn" value="_vi-en,_vi_en" placeholder="_vi-en,_vi_en">
+            </div>
+            <div>
+              <label class="form-label">Đuôi tài liệu đính kèm</label>
+              <input class="form-input input-mono" id="optResExts" value="pdf,html,doc,docx,pptx,zip" placeholder="pdf,html,...">
+            </div>
+          </div>
+        </details>
+
+        <!-- Scan progress -->
+        <div id="scanProgress" style="display:none;margin-top:16px">
+          <div style="display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:500">
+            <div class="spinner"></div>
+            <span id="scanStatus">Đang quét thư mục...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview tree -->
+    <div id="previewArea" style="display:none">
+      <div class="card">
+        <div class="card-header" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="card-header-icon" style="background:#EDFAF3;color:#16A34A"><i class="bi bi-diagram-3"></i></div>
+            <div>
+              <div class="card-title">Kết quả quét — <span id="previewTitle"></span></div>
+              <div class="card-sub" id="previewStats"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline" onclick="resetScan()"><i class="bi bi-arrow-counterclockwise"></i> Quét lại</button>
+            <button class="btn-brand" id="btnImport" onclick="importToFirestore()">
+              <i class="bi bi-cloud-upload"></i> Import vào Firestore
+            </button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-top:12px">
+          <div class="tree-wrap" id="treeWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: COURSES ===== -->
+  <div id="page-courses" style="display:none">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h1 class="page-title"><i class="bi bi-collection-play me-2" style="color:var(--brand)"></i>Quản lý khóa học</h1>
+        <p class="page-sub">Chỉnh sửa, thêm mới hoặc xóa khóa học và bài học</p>
+      </div>
+      <button class="btn-brand" onclick="showPage('scan')"><i class="bi bi-plus-lg"></i> Thêm khóa mới</button>
+    </div>
+
+    <div id="courseList" class="row g-3"></div>
+
+    <!-- Course detail panel -->
+    <div id="courseDetail" style="display:none;margin-top:24px">
+      <div class="card">
+        <div class="card-header" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn-icon" onclick="closeCourseDetail()"><i class="bi bi-arrow-left"></i></button>
+            <div class="card-header-icon" style="background:#EEF0FF;color:var(--brand)"><i class="bi bi-pencil-square"></i></div>
+            <div class="card-title" id="detailTitle">Chi tiết khóa học</div>
+          </div>
+          <button class="btn-brand" onclick="addSection()"><i class="bi bi-plus-lg"></i> Thêm section</button>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Tên khóa học</label>
+              <input type="text" class="form-input" id="editCourseTitle">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mô tả</label>
+              <input type="text" class="form-input" id="editCourseDesc" placeholder="Mô tả ngắn gọn...">
+            </div>
+          </div>
+          <button class="btn-outline" onclick="saveCourseInfo()"><i class="bi bi-check2"></i> Lưu thông tin</button>
+          <hr class="section-divider">
+          <div id="sectionsEditor"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: SETTINGS ===== -->
+  <div id="page-settings" style="display:none">
+    <div class="page-header">
+      <h1 class="page-title"><i class="bi bi-gear me-2" style="color:var(--brand)"></i>Cài đặt</h1>
+      <p class="page-sub">Cấu hình Firebase và Google Drive API</p>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p style="color:var(--text-2);font-size:13.5px">Chỉnh sửa file <code>js/firebase-config.js</code> để cập nhật API keys và cấu hình.</p>
+        <div class="row g-3 mt-2">
+          <div class="col-md-6">
+            <label class="form-label">Drive API Key (hiện tại)</label>
+            <input type="text" class="form-input input-mono" id="settingApiKey" placeholder="Nhập từ firebase-config.js">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast area -->
+<div class="toast-area" id="toastArea"></div>
+
+<!-- Loader overlay -->
+<div class="loader-overlay" id="loaderOverlay" style="display:none">
+  <div class="spinner" style="width:28px;height:28px;border-width:3px"></div>
+  <span id="loaderMsg">Đang xử lý...</span>
+</div>
+
+<!-- Modal confirm xóa -->
+<div class="modal-backdrop-custom" id="confirmModal" style="display:none" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">Xác nhận xóa</div>
+    <div class="modal-body-scroll" id="modalBody" style="color:var(--text-2);font-size:13.5px"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">Hủy</button>
+      <button class="btn-brand" style="background:var(--danger)" id="modalConfirmBtn">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth, logout, db } from './js/auth.js';
+import { scanCourseFolder, scanSectionFolder } from './js/drive.js';
+import {
+  collection, collectionGroup, getDocs, getDoc, doc,
+  addDoc, setDoc, updateDoc, deleteDoc,
+  orderBy, query, serverTimestamp, writeBatch
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ── Helpers path subcollection ──
+// courses/{cid}/sections/{sid}/lessons/{lid}
+const sectionsCol  = (cid)      => collection(db, 'courses', cid, 'sections');
+const sectionDoc   = (cid, sid) => doc(db, 'courses', cid, 'sections', sid);
+const lessonsCol   = (cid, sid) => collection(db, 'courses', cid, 'sections', sid, 'lessons');
+const lessonDoc    = (cid, sid, lid) => doc(db, 'courses', cid, 'sections', sid, 'lessons', lid);
+// progress vẫn flat: progress/{lid}
+const progressDoc  = (lid) => doc(db, 'progress', lid);
+
+let currentUser = null;
+let scanResult  = null;
+let activeCourseId = null;
+let scanMode = 'course'; // 'course' | 'section'
+
+requireAuth(async user => {
+  currentUser = user;
+  document.getElementById('userName').textContent  = user.displayName || 'Admin';
+  document.getElementById('userEmail').textContent = user.email || '';
+  document.getElementById('userAvatar').textContent = (user.displayName || 'A')[0].toUpperCase();
+  showPage('courses');
+  loadCourseList();
+  loadCoursesForSectionMode();
+});
+
+window.showPage = function(page) {
+  document.querySelectorAll('[id^="page-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('page-' + page).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+  if (page === 'courses') loadCourseList();
+};
+
+function toast(msg, type = 'info') {
+  const area = document.getElementById('toastArea');
+  const el = document.createElement('div');
+  el.className = `toast-msg toast-${type}`;
+  const icons = { success:'check-circle-fill', error:'x-circle-fill', info:'info-circle-fill' };
+  el.innerHTML = `<i class="bi bi-${icons[type]}"></i> ${msg}`;
+  area.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function showLoader(msg='Đang xử lý...') {
+  document.getElementById('loaderMsg').textContent = msg;
+  document.getElementById('loaderOverlay').style.display = 'flex';
+}
+function hideLoader() { document.getElementById('loaderOverlay').style.display = 'none'; }
+
+function showConfirm(title, body, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  document.getElementById('confirmModal').style.display = 'flex';
+  document.getElementById('modalConfirmBtn').onclick = () => { closeModal(); cb && cb(); };
+}
+window.closeModal = () => { document.getElementById('confirmModal').style.display = 'none'; };
+
+// ═══════════════════════════════════════════
+//  SCAN PAGE
+// ═══════════════════════════════════════════
+
+function getScanOptions() {
+  const split = (id) => document.getElementById(id).value.split(',').map(s => s.trim()).filter(Boolean);
+  return { srtEn: split('optSrtEn'), srtVi: split('optSrtVi'), srtViEn: split('optSrtViEn'), resExts: split('optResExts') };
+}
+
+window.setScanMode = function(mode) {
+  scanMode = mode;
+  document.getElementById('scanModeCourse').style.display  = mode === 'course'  ? 'block' : 'none';
+  document.getElementById('scanModeSection').style.display = mode === 'section' ? 'block' : 'none';
+  document.getElementById('modeTabCourse').className  = mode === 'course'  ? 'btn-brand'  : 'btn-outline';
+  document.getElementById('modeTabSection').className = mode === 'section' ? 'btn-brand'  : 'btn-outline';
+  ['modeTabCourse','modeTabSection'].forEach(id => {
+    document.getElementById(id).style.flex = '1';
+    document.getElementById(id).style.justifyContent = 'center';
+  });
+  document.getElementById('previewArea').style.display = 'none';
+  scanResult = null;
+};
+
+async function loadCoursesForSectionMode() {
+  const sel = document.getElementById('secTargetCourse');
+  try {
+    const snap = await getDocs(collection(db, 'courses'));
+    sel.innerHTML = '<option value="">-- Chọn khóa học --</option>';
+    snap.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.data().title;
+      sel.appendChild(opt);
+    });
+  } catch (e) { console.warn('loadCoursesForSectionMode:', e); }
+}
+
+window.startScan = async function() {
+  const opts = getScanOptions();
+
+  if (scanMode === 'section') {
+    const folderId = document.getElementById('secFolderId').value.trim();
+    const courseId = document.getElementById('secTargetCourse').value;
+    const secTitle = document.getElementById('secTitle').value.trim() || 'Section mới';
+    if (!folderId) { toast('Vui lòng nhập Folder ID của section', 'error'); return; }
+    if (!courseId) { toast('Vui lòng chọn khóa học', 'error'); return; }
+    document.getElementById('btnScanSec').disabled = true;
+    document.getElementById('scanProgress').style.display = 'block';
+    document.getElementById('previewArea').style.display = 'none';
+    try {
+      const lessons = await scanSectionFolder(folderId, opts);
+      scanResult = [{ id: folderId, name: secTitle, lessons }];
+      scanResult._title = secTitle;
+      scanResult._folderId = folderId;
+      scanResult._mode = 'section';
+      scanResult._courseId = courseId;
+      document.getElementById('scanProgress').style.display = 'none';
+      renderPreviewTree(scanResult);
+      document.getElementById('previewArea').style.display = 'block';
+      toast(`Quét xong! ${lessons.length} bài học`, 'success');
+    } catch (err) {
+      console.error(err);
+      toast('Lỗi: ' + err.message, 'error');
+      document.getElementById('scanProgress').style.display = 'none';
+    }
+    document.getElementById('btnScanSec').disabled = false;
+  } else {
+    const folderId = document.getElementById('folderId').value.trim();
+    const title    = document.getElementById('courseTitle').value.trim();
+    if (!folderId) { toast('Vui lòng nhập Folder ID', 'error'); return; }
+    document.getElementById('btnScan').disabled = true;
+    document.getElementById('scanProgress').style.display = 'block';
+    document.getElementById('previewArea').style.display = 'none';
+    try {
+      scanResult = await scanCourseFolder(folderId, opts);
+      scanResult._title = title || 'Khóa học mới';
+      scanResult._folderId = folderId;
+      scanResult._mode = 'course';
+      document.getElementById('scanProgress').style.display = 'none';
+      renderPreviewTree(scanResult);
+      document.getElementById('previewArea').style.display = 'block';
+      toast(`Quét xong! ${scanResult.length} sections`, 'success');
+    } catch (err) {
+      console.error(err);
+      toast('Lỗi: ' + err.message, 'error');
+      document.getElementById('scanProgress').style.display = 'none';
+    }
+    document.getElementById('btnScan').disabled = false;
+  }
+};
+
+function fmtDur(s) {
+  if (!s) return '';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+    : `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+function renderPreviewTree(sections) {
+  document.getElementById('previewTitle').textContent = sections._title;
+  const totalLessons = sections.reduce((s, sec) => s + sec.lessons.length, 0);
+  const totalSecs = sections.reduce((s, sec) => s + sec.lessons.reduce((a, l) => a + (l.duration||0), 0), 0);
+  const durStr = totalSecs ? ` · ${fmtDur(totalSecs)} tổng thời lượng` : '';
+  document.getElementById('previewStats').textContent = `${sections.length} sections · ${totalLessons} bài học${durStr}`;
+  const wrap = document.getElementById('treeWrap');
+  wrap.innerHTML = '';
+  sections.forEach((sec, si) => {
+    const node = document.createElement('div');
+    node.className = 'section-node';
+    const head = document.createElement('div');
+    head.className = 'section-head open';
+    head.innerHTML = `
+      <i class="bi bi-chevron-right section-chevron"></i>
+      <i class="bi bi-folder2-open" style="color:var(--warning)"></i>
+      <input class="lesson-name-edit" style="font-weight:600;font-size:14px" value="${escHtml(sec.name)}"
+        onchange="scanResult[${si}].name = this.value">
+      <span class="badge-pill badge-gray" style="font-size:11px">${sec.lessons.length} bài</span>`;
+    const body = document.createElement('div');
+    body.className = 'section-body open';
+    head.onclick = (e) => { if (e.target.tagName==='INPUT') return; head.classList.toggle('open'); body.classList.toggle('open'); };
+    sec.lessons.forEach((lesson, li) => {
+      const row = document.createElement('div');
+      row.className = 'lesson-row';
+      const durLabel = lesson.duration ? fmtDur(lesson.duration) : '';
+      row.innerHTML = `
+        <span class="lesson-prefix">${lesson.prefix}</span>
+        <input class="lesson-name-edit" value="${escHtml(lesson.rawName)}"
+          onchange="scanResult[${si}].lessons[${li}].rawName = this.value">
+        ${durLabel ? `<span style="font-size:11.5px;color:var(--text-3);white-space:nowrap;font-family:'DM Mono',monospace">${durLabel}</span>` : ''}
+        <div class="lesson-files">
+          ${fileTag(lesson.video,'mp4','MP4')}${fileTag(lesson.srtEn,'srt','EN')}${fileTag(lesson.srtVi,'srt','VI')}
+          ${lesson.srtViEn ? fileTag(lesson.srtViEn,'srt','VI-EN') : ''}
+          ${lesson.resources.map(r=>fileTag(r,r.name.split('.').pop(),r.name.split('.').pop().toUpperCase())).join('')}
+        </div>
+        <button class="btn-icon" style="color:var(--danger)" onclick="removeLessonFromPreview(${si},${li})"><i class="bi bi-trash3"></i></button>`;
+      body.appendChild(row);
+    });
+    const addRow = document.createElement('div');
+    addRow.style.cssText = 'padding:8px 14px 8px 36px';
+    addRow.innerHTML = `<button class="btn-outline" style="font-size:12px;padding:5px 10px" onclick="addLessonToPreview(${si})"><i class="bi bi-plus"></i> Thêm bài</button>`;
+    body.appendChild(addRow);
+    node.appendChild(head); node.appendChild(body); wrap.appendChild(node);
+  });
+}
+
+function fileTag(file, type, label) {
+  if (!file) return `<span class="file-tag miss"><i class="bi bi-dash"></i> ${label}</span>`;
+  return `<span class="file-tag ${type}" title="${escHtml(file.name)}"><i class="bi bi-check2"></i> ${label}</span>`;
+}
+window.removeLessonFromPreview = (si,li) => { scanResult[si].lessons.splice(li,1); renderPreviewTree(scanResult); };
+window.addLessonToPreview = (si) => {
+  scanResult[si].lessons.push({ prefix: String(scanResult[si].lessons.length+1).padStart(3,'0'), rawName:'Bài học mới', video:null, srtEn:null, srtVi:null, srtViEn:null, resources:[] });
+  renderPreviewTree(scanResult);
+};
+window.resetScan = () => {
+  scanResult = null;
+  document.getElementById('folderId').value = '';
+  document.getElementById('courseTitle').value = '';
+  document.getElementById('secFolderId').value = '';
+  document.getElementById('secTitle').value = '';
+  document.getElementById('previewArea').style.display = 'none';
+};
+
+// Import vào Firestore — subcollection
+window.importToFirestore = async function() {
+  if (!scanResult) return;
+  showLoader('Đang import vào Firestore...');
+  try {
+    const batch = writeBatch(db);
+
+    if (scanResult._mode === 'section') {
+      // Thêm section mới vào course đã có
+      const courseId = scanResult._courseId;
+      const existingSecs = await getDocs(sectionsCol(courseId));
+      const newOrder = existingSecs.size + 1;
+      const sec = scanResult[0];
+      const secRef = doc(sectionsCol(courseId));
+      batch.set(secRef, { title: sec.name, order: newOrder, driveFolderId: sec.id||'', totalLessons: sec.lessons.length });
+
+      for (let li = 0; li < sec.lessons.length; li++) {
+        const lesson = sec.lessons[li];
+        const lesRef = doc(lessonsCol(courseId, secRef.id));
+        batch.set(lesRef, {
+          title: lesson.rawName, order: li+1, sectionOrder: newOrder,
+          duration: lesson.duration || 0,
+          videoFileId: lesson.video?.id||'', srtEnId: lesson.srtEn?.id||'',
+          srtViId: lesson.srtVi?.id||'', srtViEnId: lesson.srtViEn?.id||'',
+          resources: lesson.resources.map(r=>({ name:r.name, fileId:r.id, type:r.name.split('.').pop() })),
+          notes: ''
+        });
+        batch.set(doc(db,'lessonIndex',lesRef.id), { courseId, sectionId: secRef.id });
+      }
+
+      await batch.commit();
+      // Cập nhật totalLessons của course
+      const courseSnap = await getDoc(doc(db,'courses',courseId));
+      const prev = courseSnap.data()?.totalLessons || 0;
+      await updateDoc(doc(db,'courses',courseId), { totalLessons: prev + sec.lessons.length, updatedAt: serverTimestamp() });
+
+    } else {
+      // Tạo khóa học mới
+      const totalLessons = scanResult.reduce((s,sec) => s + sec.lessons.length, 0);
+      const courseRef = doc(collection(db,'courses'));
+      batch.set(courseRef, {
+        title: scanResult._title, description: '',
+        driveFolderId: scanResult._folderId, totalLessons,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+
+      for (let si = 0; si < scanResult.length; si++) {
+        const sec = scanResult[si];
+        const secRef = doc(sectionsCol(courseRef.id));
+        batch.set(secRef, { title: sec.name, order: si+1, driveFolderId: sec.id||'', totalLessons: sec.lessons.length });
+
+        for (let li = 0; li < sec.lessons.length; li++) {
+          const lesson = sec.lessons[li];
+          const lesRef = doc(lessonsCol(courseRef.id, secRef.id));
+          batch.set(lesRef, {
+            title: lesson.rawName, order: li+1, sectionOrder: si+1,
+            duration: 0,
+            videoFileId: lesson.video?.id||'', srtEnId: lesson.srtEn?.id||'',
+            srtViId: lesson.srtVi?.id||'', srtViEnId: lesson.srtViEn?.id||'',
+            resources: lesson.resources.map(r=>({ name:r.name, fileId:r.id, type:r.name.split('.').pop() })),
+            notes: ''
+          });
+          batch.set(doc(db,'lessonIndex',lesRef.id), { courseId: courseRef.id, sectionId: secRef.id });
+        }
+      }
+
+      await batch.commit();
+    }
+
+    hideLoader();
+    toast('Import thành công!', 'success');
+    resetScan();
+    showPage('courses');
+  } catch (err) {
+    hideLoader();
+    console.error(err);
+    toast('Lỗi import: ' + err.message, 'error');
+  }
+};
+
+// ═══════════════════════════════════════════
+//  COURSES PAGE
+// ═══════════════════════════════════════════
+
+async function loadCourseList() {
+  const listEl = document.getElementById('courseList');
+  listEl.innerHTML = '<div class="col-12" style="color:var(--text-3);padding:20px">Đang tải...</div>';
+  try {
+    const snap = await getDocs(collection(db,'courses'));
+    if (snap.empty) {
+      listEl.innerHTML = `<div class="col-12"><div class="card" style="text-align:center;padding:40px">
+        <i class="bi bi-collection-play" style="font-size:40px;color:var(--text-3)"></i>
+        <p style="color:var(--text-2);margin-top:12px">Chưa có khóa học nào. <a href="#" onclick="showPage('scan')">Scan ngay →</a></p>
+      </div></div>`;
+      return;
+    }
+    const EMOJIS_ADMIN = ['📚','🎯','💡','🚀','🌟','🎓'];
+    listEl.innerHTML = '';
+    let ci = 0;
+    for (const d of snap.docs) {
+      const c = d.data();
+      const idx = ci++ % 6;
+      const col = document.createElement('div');
+      col.className = 'col-md-6 col-lg-4';
+      col.innerHTML = `
+        <div class="course-card">
+          <div class="course-banner cb-${idx}">
+            <div class="banner-icon bi-${idx}">${EMOJIS_ADMIN[idx]}</div>
+            <div class="banner-pct pct-new" id="progbadge-${d.id}">—</div>
+          </div>
+          <div class="course-card-body">
+            <div class="course-name">${escHtml(c.title)}</div>
+            <div class="course-meta" id="cmeta-${d.id}">
+              <i class="bi bi-collection-play"></i> <span id="cmetaval-${d.id}">${c.totalLessons||'?'} bài học</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="progbar-${d.id}" style="width:0%;background:var(--brand)"></div>
+            </div>
+            <div class="prog-text">
+              <span id="prog-${d.id}">Đang tải...</span>
+              <span id="progpct-${d.id}"></span>
+            </div>
+          </div>
+          <div class="course-card-actions">
+            <button class="btn-action-edit" onclick="openCourseDetail('${d.id}')">
+              <i class="bi bi-pencil-square"></i> Chỉnh sửa
+            </button>
+            <button class="btn-action-del" title="Xóa khóa học" onclick="deleteCourse('${d.id}','${escHtml(c.title)}')">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>`;
+      listEl.appendChild(col);
+      loadCourseProgressAdmin(d.id);
+    }
+  } catch (err) {
+    listEl.innerHTML = `<div class="col-12" style="color:var(--danger)">Lỗi: ${err.message}</div>`;
+  }
+}
+
+async function loadCourseProgressAdmin(courseId) {
+  // Dùng collectionGroup để đếm tất cả lessons + progress
+  const [allProgressSnap, sectionsSnap] = await Promise.all([
+    getDocs(collection(db,'progress')),
+    getDocs(sectionsCol(courseId))
+  ]);
+  const progressMap = {};
+  allProgressSnap.forEach(d => { progressMap[d.id] = d.data().completed||false; });
+
+  let total = 0, completed = 0;
+  for (const s of sectionsSnap.docs) {
+    const ls = await getDocs(lessonsCol(courseId, s.id));
+    ls.forEach(l => { total++; if (progressMap[l.id]) completed++; });
+  }
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const barColor = pct === 100 ? '#22C55E' : 'var(--brand)';
+
+  const bar    = document.getElementById(`progbar-${courseId}`);
+  const prog   = document.getElementById(`prog-${courseId}`);
+  const pctEl  = document.getElementById(`progpct-${courseId}`);
+  const badge  = document.getElementById(`progbadge-${courseId}`);
+  const metaV  = document.getElementById(`cmetaval-${courseId}`);
+
+  if (bar)   { bar.style.width = pct + '%'; bar.style.background = barColor; }
+  if (prog)  prog.textContent = `${completed}/${total} bài đã học`;
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (metaV) metaV.textContent = `${total} bài học`;
+  if (badge) {
+    badge.textContent = pct === 100 ? '✓ Hoàn thành' : pct > 0 ? pct + '%' : 'Chưa học';
+    badge.className = `banner-pct ${pct === 100 ? 'pct-done' : pct > 0 ? 'pct-prog' : 'pct-new'}`;
+  }
+}
+
+window.deleteCourse = function(courseId, title) {
+  showConfirm('Xóa khóa học', `Xóa "${title}"? Không thể hoàn tác.`, async () => {
+    showLoader('Đang xóa...');
+    try {
+      const batch = writeBatch(db);
+      const sectionsSnap = await getDocs(sectionsCol(courseId));
+      for (const s of sectionsSnap.docs) {
+        const ls = await getDocs(lessonsCol(courseId, s.id));
+        ls.forEach(l => batch.delete(l.ref));
+        batch.delete(s.ref);
+      }
+      batch.delete(doc(db,'courses',courseId));
+      await batch.commit();
+      hideLoader();
+      toast('Đã xóa khóa học', 'success');
+      loadCourseList();
+    } catch (err) { hideLoader(); toast('Lỗi: '+err.message,'error'); }
+  });
+};
+
+// ─── Course Detail Editor ───
+
+window.openCourseDetail = async function(courseId) {
+  activeCourseId = courseId;
+  document.getElementById('courseDetail').style.display = 'block';
+  document.getElementById('courseList').style.display = 'none';
+  const snap = await getDoc(doc(db,'courses',courseId));
+  const c = snap.data();
+  document.getElementById('detailTitle').textContent = c.title;
+  document.getElementById('editCourseTitle').value = c.title;
+  document.getElementById('editCourseDesc').value = c.description||'';
+  await renderSectionsEditor(courseId);
+};
+
+window.closeCourseDetail = () => {
+  document.getElementById('courseDetail').style.display = 'none';
+  document.getElementById('courseList').style.display = '';
+  loadCourseList();
+};
+
+window.saveCourseInfo = async function() {
+  const title = document.getElementById('editCourseTitle').value.trim();
+  const desc  = document.getElementById('editCourseDesc').value.trim();
+  if (!title) { toast('Tên khóa học không được để trống','error'); return; }
+  await updateDoc(doc(db,'courses',activeCourseId), { title, description:desc, updatedAt:serverTimestamp() });
+  toast('Đã lưu thông tin khóa học','success');
+  document.getElementById('detailTitle').textContent = title;
+};
+
+async function renderSectionsEditor(courseId) {
+  const el = document.getElementById('sectionsEditor');
+  el.innerHTML = '<div style="color:var(--text-3)">Đang tải sections...</div>';
+  const snap = await getDocs(query(sectionsCol(courseId), orderBy('order')));
+  el.innerHTML = '';
+  for (const sd of snap.docs) {
+    const sec = { id:sd.id, ...sd.data() };
+    const lessonsSnap = await getDocs(query(lessonsCol(courseId, sec.id), orderBy('order')));
+    const lessons = lessonsSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+    const node = document.createElement('div');
+    node.className = 'section-node mb-3'; node.id = 'sec-'+sec.id;
+    node.innerHTML = `
+      <div class="section-head open" id="shead-${sec.id}">
+        <i class="bi bi-chevron-right section-chevron"></i>
+        <i class="bi bi-folder2-open" style="color:var(--warning)"></i>
+        <input class="lesson-name-edit" style="font-weight:600;font-size:14px;flex:1" value="${escHtml(sec.title)}" id="stitle-${sec.id}">
+        <span class="badge-pill badge-gray">${lessons.length} bài</span>
+        <button class="btn-icon" onclick="saveSectionTitle('${sec.id}')" title="Lưu"><i class="bi bi-check2" style="color:var(--success)"></i></button>
+        <button class="btn-icon" style="color:var(--danger)" onclick="deleteSection('${sec.id}')" title="Xóa"><i class="bi bi-trash3"></i></button>
+      </div>
+      <div class="section-body open" id="sbody-${sec.id}">
+        <div id="slessons-${sec.id}">${lessons.map(l=>lessonEditorRow(l,sec.id)).join('')}</div>
+        <div style="padding:10px 14px 10px 36px">
+          <button class="btn-outline" style="font-size:12px;padding:5px 10px" onclick="addLesson('${sec.id}')"><i class="bi bi-plus"></i> Thêm bài học</button>
+        </div>
+      </div>`;
+    node.querySelector('.section-head').onclick = (e) => {
+      if (['INPUT','BUTTON','I'].includes(e.target.tagName)) return;
+      node.querySelector('.section-head').classList.toggle('open');
+      node.querySelector('.section-body').classList.toggle('open');
+    };
+    el.appendChild(node);
+  }
+  if (snap.empty) el.innerHTML = '<p style="color:var(--text-3)">Chưa có section nào.</p>';
+}
+
+function lessonEditorRow(lesson, sectionId) {
+  return `
+  <div class="lesson-row" id="lrow-${lesson.id}">
+    <button class="btn-icon" onclick="insertLessonBefore('${sectionId}',${lesson.order})" title="Chèn bài học trước vị trí này" style="flex-shrink:0;width:22px;height:22px;font-size:12px;color:var(--brand);border-color:var(--brand-light)"><i class="bi bi-plus"></i></button>
+    <span class="lesson-prefix">${String(lesson.order).padStart(3,'0')}</span>
+    <input class="lesson-name-edit" value="${escHtml(lesson.title)}" id="ltitle-${lesson.id}">
+    <input class="form-input input-mono" style="width:80px;padding:4px 6px;font-size:11px" placeholder="dur(s)" value="${lesson.duration||''}" id="ldur-${lesson.id}">
+    <div class="lesson-files">
+      ${lesson.videoFileId?'<span class="file-tag mp4"><i class="bi bi-check2"></i> MP4</span>':'<span class="file-tag miss">MP4</span>'}
+      ${lesson.srtEnId?'<span class="file-tag srt"><i class="bi bi-check2"></i> EN</span>':'<span class="file-tag miss">EN</span>'}
+      ${lesson.srtViId?'<span class="file-tag srt"><i class="bi bi-check2"></i> VI</span>':'<span class="file-tag miss">VI</span>'}
+    </div>
+    <button class="btn-icon" onclick="editLessonModal('${lesson.id}','${sectionId}')" title="Sửa file IDs"><i class="bi bi-link-45deg"></i></button>
+    <button class="btn-icon" onclick="saveLessonTitle('${lesson.id}','${sectionId}')" title="Lưu"><i class="bi bi-check2" style="color:var(--success)"></i></button>
+    <button class="btn-icon" style="color:var(--danger)" onclick="deleteLesson('${lesson.id}','${sectionId}')" title="Xóa"><i class="bi bi-trash3"></i></button>
+  </div>`;
+}
+
+window.saveSectionTitle = async function(secId) {
+  const title = document.getElementById('stitle-'+secId).value.trim();
+  if (!title) return;
+  await updateDoc(sectionDoc(activeCourseId, secId), { title });
+  toast('Đã lưu tên section','success');
+};
+
+window.deleteSection = function(secId) {
+  showConfirm('Xóa section','Xóa section này và tất cả bài học bên trong?', async () => {
+    showLoader();
+    const batch = writeBatch(db);
+    const ls = await getDocs(lessonsCol(activeCourseId, secId));
+    ls.forEach(l => batch.delete(l.ref));
+    batch.delete(sectionDoc(activeCourseId, secId));
+    await batch.commit();
+    hideLoader();
+    document.getElementById('sec-'+secId)?.remove();
+    toast('Đã xóa section','success');
+  });
+};
+
+window.addSection = async function() {
+  showLoader();
+  const total = (await getDocs(sectionsCol(activeCourseId))).size;
+  await addDoc(sectionsCol(activeCourseId), { title:'Section mới', order:total+1, driveFolderId:'', totalLessons:0 });
+  hideLoader();
+  await renderSectionsEditor(activeCourseId);
+  toast('Đã thêm section','success');
+};
+
+window.addLesson = async function(secId) {
+  showLoader();
+  const lSnap = await getDocs(lessonsCol(activeCourseId, secId));
+  const secSnap = await getDoc(sectionDoc(activeCourseId, secId));
+  const newLesRef = await addDoc(lessonsCol(activeCourseId, secId), {
+    title:'Bài học mới', order: lSnap.size + 1, sectionOrder: secSnap.data()?.order || 1,
+    duration:0, videoFileId:'', srtEnId:'', srtViId:'', srtViEnId:'', resources:[], notes:''
+  });
+  await setDoc(doc(db,'lessonIndex',newLesRef.id), { courseId:activeCourseId, sectionId:secId });
+  hideLoader();
+  await renderSectionsEditor(activeCourseId);
+  toast('Đã thêm bài học','success');
+};
+
+// Chèn bài học vào vị trí cụ thể — đẩy các bài từ atOrder trở đi lên 1
+window.insertLessonBefore = async function(secId, atOrder) {
+  showLoader('Đang chèn bài học...');
+  try {
+    const [lSnap, secSnap] = await Promise.all([
+      getDocs(query(lessonsCol(activeCourseId, secId), orderBy('order'))),
+      getDoc(sectionDoc(activeCourseId, secId))
+    ]);
+    const batch = writeBatch(db);
+    // Dịch chuyển tất cả bài có order >= atOrder lên 1
+    lSnap.forEach(d => {
+      if (d.data().order >= atOrder) {
+        batch.update(d.ref, { order: d.data().order + 1 });
+      }
+    });
+    // Tạo bài mới ở vị trí atOrder
+    const newRef = doc(lessonsCol(activeCourseId, secId));
+    batch.set(newRef, {
+      title: 'Bài học mới', order: atOrder, sectionOrder: secSnap.data()?.order || 1,
+      duration: 0, videoFileId: '', srtEnId: '', srtViId: '', srtViEnId: '', resources: [], notes: ''
+    });
+    batch.set(doc(db,'lessonIndex',newRef.id), { courseId: activeCourseId, sectionId: secId });
+    await batch.commit();
+    hideLoader();
+    await renderSectionsEditor(activeCourseId);
+    toast(`Đã chèn bài học mới vào vị trí ${atOrder}`, 'success');
+  } catch (err) {
+    hideLoader();
+    toast('Lỗi: ' + err.message, 'error');
+  }
+};
+
+window.saveLessonTitle = async function(lessonId, sectionId) {
+  const title = document.getElementById('ltitle-'+lessonId)?.value.trim();
+  const dur   = parseInt(document.getElementById('ldur-'+lessonId)?.value)||0;
+  if (!title) return;
+  await updateDoc(lessonDoc(activeCourseId, sectionId, lessonId), { title, duration:dur });
+  toast('Đã lưu','success');
+};
+
+window.deleteLesson = function(lessonId, sectionId) {
+  showConfirm('Xóa bài học','Xóa bài học này?', async () => {
+    await deleteDoc(lessonDoc(activeCourseId, sectionId, lessonId));
+    document.getElementById('lrow-'+lessonId)?.remove();
+    toast('Đã xóa bài học','success');
+  });
+};
+
+window.editLessonModal = async function(lessonId, sectionId) {
+  const snap = await getDoc(lessonDoc(activeCourseId, sectionId, lessonId));
+  const l = snap.data();
+  let resources = JSON.parse(JSON.stringify(l.resources || [])); // deep copy
+
+  function renderResList() {
+    const el = document.getElementById('mid-res-list');
+    if (!el) return;
+    if (!resources.length) {
+      el.innerHTML = '<div style="color:var(--text-3);font-size:13px;padding:6px 0">Chưa có tài liệu đính kèm.</div>';
+      return;
+    }
+    el.innerHTML = resources.map((r, i) => `
+      <div class="res-item">
+        <div style="flex:1;min-width:0">
+          <div class="res-item-name">${escHtml(r.name)}</div>
+          <div class="res-item-id">${escHtml(r.fileId)}</div>
+        </div>
+        <span class="res-item-type">${escHtml((r.type||'').toUpperCase())}</span>
+        <button onclick="window._removeRes(${i})" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:17px;padding:0;line-height:1"><i class="bi bi-x-circle-fill"></i></button>
+      </div>`).join('');
+  }
+
+  window._removeRes = (i) => { resources.splice(i, 1); renderResList(); };
+  window._addRes = () => {
+    const name   = document.getElementById('mid-res-name').value.trim();
+    const fileId = document.getElementById('mid-res-fileid').value.trim();
+    const type   = document.getElementById('mid-res-type').value;
+    if (!name || !fileId) { toast('Nhập tên và File ID', 'error'); return; }
+    resources.push({ name, fileId, type });
+    document.getElementById('mid-res-name').value = '';
+    document.getElementById('mid-res-fileid').value = '';
+    renderResList();
+  };
+
+  document.getElementById('modalTitle').textContent = 'Chỉnh sửa bài học';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+      <div>
+        <label class="form-label">Tiêu đề bài học</label>
+        <input class="form-input" id="mid-title" value="${escHtml(l.title||'')}">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="form-label">Thời lượng (giây)</label>
+          <input class="form-input input-mono" id="mid-dur" type="number" min="0" value="${l.duration||0}">
+        </div>
+        <div>
+          <label class="form-label">Ghi chú / Mô tả</label>
+          <input class="form-input" id="mid-notes" value="${escHtml(l.notes||'')}" placeholder="Mô tả ngắn về bài học...">
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:0">
+      <div style="font-size:13px;font-weight:700;color:var(--text-1)"><i class="bi bi-link-45deg me-1" style="color:var(--brand)"></i>File IDs (Google Drive)</div>
+
+      <div>
+        <label class="form-label">Video (MP4)</label>
+        <input class="form-input input-mono" id="mid-video" value="${escHtml(l.videoFileId||'')}" placeholder="Drive file ID">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div>
+          <label class="form-label">Phụ đề EN</label>
+          <input class="form-input input-mono" id="mid-srten" value="${escHtml(l.srtEnId||'')}" placeholder="File ID">
+        </div>
+        <div>
+          <label class="form-label">Phụ đề VI</label>
+          <input class="form-input input-mono" id="mid-srtvi" value="${escHtml(l.srtViId||'')}" placeholder="File ID">
+        </div>
+        <div>
+          <label class="form-label">Phụ đề VI-EN</label>
+          <input class="form-input input-mono" id="mid-srtvien" value="${escHtml(l.srtViEnId||'')}" placeholder="File ID">
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:0">
+      <div style="font-size:13px;font-weight:700;color:var(--text-1)"><i class="bi bi-paperclip me-1" style="color:var(--brand)"></i>Tài liệu đính kèm</div>
+      <div id="mid-res-list"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 90px 1fr auto;gap:6px;align-items:end">
+        <div>
+          <label class="form-label">Tên tài liệu</label>
+          <input class="form-input" id="mid-res-name" placeholder="VD: Slide bài học">
+        </div>
+        <div>
+          <label class="form-label">Loại</label>
+          <select class="form-input" id="mid-res-type" style="padding:6px 8px">
+            <option value="pdf">PDF</option>
+            <option value="html">HTML</option>
+            <option value="zip">ZIP</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">File ID (Drive)</label>
+          <input class="form-input input-mono" id="mid-res-fileid" placeholder="Drive file ID">
+        </div>
+        <button onclick="window._addRes()" style="height:36px;padding:0 14px;background:var(--brand);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;margin-top:auto">
+          <i class="bi bi-plus"></i> Thêm
+        </button>
+      </div>
+    </div>`;
+
+  renderResList();
+
+  document.getElementById('modalConfirmBtn').textContent = 'Lưu bài học';
+  document.getElementById('modalConfirmBtn').style.background = 'var(--brand)';
+  document.getElementById('confirmModal').style.display = 'flex';
+
+  document.getElementById('modalConfirmBtn').onclick = async () => {
+    const title = document.getElementById('mid-title').value.trim();
+    if (!title) { toast('Tiêu đề không được để trống', 'error'); return; }
+    showLoader('Đang lưu...');
+    await updateDoc(lessonDoc(activeCourseId, sectionId, lessonId), {
+      title,
+      duration:   parseInt(document.getElementById('mid-dur').value) || 0,
+      notes:      document.getElementById('mid-notes').value.trim(),
+      videoFileId: document.getElementById('mid-video').value.trim(),
+      srtEnId:    document.getElementById('mid-srten').value.trim(),
+      srtViId:    document.getElementById('mid-srtvi').value.trim(),
+      srtViEnId:  document.getElementById('mid-srtvien').value.trim(),
+      resources,
+    });
+    hideLoader();
+    closeModal();
+    await renderSectionsEditor(activeCourseId);
+    toast('Đã lưu bài học', 'success');
+  };
+};
+
+window.handleLogout = () => logout();
+
+window.toggleSidebar = function() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+};
+
+window.confirmLogout = function() {
+  showConfirm(
+    'Xác nhận đăng xuất',
+    'Bạn có chắc muốn đăng xuất khỏi LearnSpace Admin không?',
+    () => logout()
+  );
+  // Đổi nút confirm thành màu đỏ
+  document.getElementById('modalConfirmBtn').textContent = 'Đăng xuất';
+  document.getElementById('modalConfirmBtn').style.background = 'var(--danger)';
+};
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>

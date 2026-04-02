@@ -1,0 +1,34 @@
+/* ── base.css ──────────────────────────────────────────────────────────
+   CSS variables và styles dùng chung cho toàn bộ LearnSpace
+   ──────────────────────────────────────────────────────────────────── */
+
+:root {
+  --brand:      #6C63FF;
+  --brand-dark: #4B44CC;
+  --brand-light:#EEF0FF;
+  --surface:    #FFFFFF;
+  --surface-2:  #F8F9FD;
+  --surface-3:  #F1F3FB;
+  --border:     #E4E7F0;
+  --text-1:     #0F1120;
+  --text-2:     #5C6180;
+  --text-3:     #9DA3BF;
+  --radius:     14px;
+  --radius-sm:  8px;
+  --shadow:     0 1px 3px rgba(15,17,32,.06), 0 4px 16px rgba(15,17,32,.06);
+  --shadow-lg:  0 8px 32px rgba(15,17,32,.10);
+  /* admin extras */
+  --success:    #22C55E;
+  --warning:    #F59E0B;
+  --danger:     #EF4444;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--surface-2);
+  color: var(--text-1);
+  min-height: 100vh;
+  font-size: 14px;
+}

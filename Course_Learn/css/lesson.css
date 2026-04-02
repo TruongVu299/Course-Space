@@ -1,0 +1,301 @@
+/* ── lesson.css ────────────────────────────────────────────────────────
+   CSS riêng của lesson.html
+   ──────────────────────────────────────────────────────────────────── */
+
+/* Override: lesson dùng radius nhỏ hơn và layout full-height */
+:root {
+  --radius:    10px;
+  --radius-sm: 6px;
+}
+
+* { margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #0F1120; font-size: 13.5px; }
+
+/* ── Topbar ── */
+.topbar{
+  height:52px;background:#1C1E2E;border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+}
+.topbar a{color:rgba(255,255,255,.6);text-decoration:none;font-size:13px;display:flex;align-items:center;gap:5px;transition:color .15s;}
+.topbar a:hover{color:#fff;}
+.topbar-sep{color:rgba(255,255,255,.2);font-size:12px;}
+.course-name-bar{color:rgba(255,255,255,.6);font-size:13px;}
+.lesson-name-bar{color:#fff;font-weight:600;font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.progress-bar-top{width:100px;height:4px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;}
+.progress-fill-top{height:100%;background:var(--brand);border-radius:99px;}
+.prog-text-top{font-size:11.5px;color:rgba(255,255,255,.5);}
+
+/* ── Layout ── */
+.layout{display:flex;height:calc(100vh - 52px);}
+.left{display:flex;flex-direction:column;flex:1;min-width:0;overflow-y:auto;background:var(--surface);}
+.right{width:360px;display:flex;flex-direction:column;background:#1C1E2E;flex-shrink:0;min-width:220px;}
+
+/* ── Resizer ── */
+.resizer{
+  width:5px;background:rgba(255,255,255,.06);cursor:col-resize;
+  flex-shrink:0;transition:background .15s;position:relative;z-index:10;
+}
+.resizer::after{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:1px;height:40px;background:rgba(255,255,255,.15);border-radius:99px;
+  transition:background .15s,height .15s;
+}
+.resizer:hover,.resizer.dragging{background:rgba(108,99,255,.25);}
+.resizer:hover::after,.resizer.dragging::after{background:var(--brand);height:64px;}
+
+/* ── Video ── */
+.video-wrap{background:#000;position:relative;flex-shrink:0;}
+.video-wrap iframe{width:100%;display:block;border:none;}
+
+/* ── Right tabs ── */
+.right-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;}
+.rtab{
+  flex:1;padding:12px 8px;text-align:center;font-size:12.5px;font-weight:500;
+  color:rgba(255,255,255,.45);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .15s;
+}
+.rtab:hover{color:rgba(255,255,255,.75);}
+.rtab.active{color:#fff;border-bottom-color:var(--brand);}
+
+/* ── Lesson list panel ── */
+.panel{flex:1;overflow-y:auto;display:none;}
+.panel.active{display:block;}
+#panel-lessons{background:#fff;}
+#panel-lessons::-webkit-scrollbar{width:4px;}
+#panel-lessons::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+.sec-header{
+  padding:14px 16px 10px;background:#fff;
+  display:flex;align-items:center;gap:8px;
+  position:sticky;top:0;z-index:1;
+  border-top:1px solid var(--border);
+  cursor:pointer;user-select:none;
+}
+.sec-chevron{font-size:10px;color:var(--text-3);transition:transform .2s;flex-shrink:0;}
+.sec-header.collapsed .sec-chevron{transform:rotate(-90deg);}
+.sec-title-text{flex:1;font-size:13.5px;font-weight:700;color:var(--text-1);}
+.sec-badge{
+  font-size:12.5px;font-weight:600;flex-shrink:0;
+  background:none;color:var(--text-3);padding:0;
+}
+.sec-badge.all-done{color:#16A34A;}
+
+.sec-lessons{overflow:hidden;}
+.sec-lessons.collapsed{display:none;}
+
+.lesson-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 16px;
+  cursor:pointer;transition:background .1s;text-decoration:none;background:#fff;
+}
+.lesson-item:hover{background:var(--surface-2);}
+.lesson-item.active-lesson{background:var(--brand-light);}
+
+.l-check{
+  width:24px;height:24px;border-radius:50%;
+  border:1.5px solid #D1D5DB;background:#fff;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+  font-size:11px;font-weight:700;color:#9CA3AF;
+}
+.l-check.done{background:#22C55E;border-color:#22C55E;color:#fff;}
+.l-check.done i{font-size:11px;}
+.l-check.playing{background:var(--brand);border-color:var(--brand);color:#fff;}
+.l-check.playing i{font-size:8px;color:#fff;}
+
+.l-title{font-size:13px;color:var(--text-1);line-height:1.45;flex:1;}
+.l-title.active-title{color:var(--brand);font-weight:600;}
+.l-meta{font-size:11.5px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.l-meta.playing-meta{color:var(--brand);font-weight:600;}
+
+/* ── Transcript panel ── */
+.srt-panel{flex-direction:column;background:#fff;}
+.srt-controls{
+  padding:10px 14px;display:flex;gap:6px;flex-shrink:0;
+  background:var(--surface-3);border-bottom:1px solid var(--border);
+  position:sticky;top:0;
+}
+.lang-btn{
+  padding:4px 14px;font-size:12px;font-weight:600;
+  border-radius:99px;border:1.5px solid var(--border);
+  background:#fff;color:var(--text-2);cursor:pointer;
+  transition:all .15s;font-family:inherit;
+}
+.lang-btn:hover{border-color:var(--brand);color:var(--brand);}
+.lang-btn.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.srt-list{flex:1;overflow-y:auto;padding:4px 0;background:#fff;}
+.srt-list::-webkit-scrollbar{width:4px;}
+.srt-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+.srt-line{
+  display:flex;gap:10px;padding:9px 14px;
+  border-bottom:1px solid var(--border);cursor:pointer;
+  transition:background .1s;
+}
+.srt-line:hover{background:var(--surface-3);}
+.srt-line.highlight{background:var(--brand-light);border-left:3px solid var(--brand);padding-left:11px;}
+.srt-time{
+  font-family:'DM Mono',monospace;font-size:11.5px;color:var(--brand);
+  flex-shrink:0;min-width:42px;padding-top:2px;font-weight:500;
+}
+.srt-text{font-size:13.5px;color:var(--text-1);line-height:1.65;}
+.srt-line.highlight .srt-text{color:var(--brand-dark);font-weight:600;}
+.srt-empty{text-align:center;padding:32px 16px;color:var(--text-3);font-size:13px;}
+
+/* ── Bottom (tabs dưới video) ── */
+.bottom-section{background:var(--surface);}
+.bottom-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);}
+.btab{
+  padding:11px 16px;font-size:13px;font-weight:500;
+  color:var(--text-3);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .15s;
+}
+.btab:hover{color:var(--text-1);}
+.btab.active{color:var(--brand);border-bottom-color:var(--brand);}
+.bottom-content{padding:18px 20px;min-height:160px;}
+
+.bc-panel{display:none;}
+.bc-panel.active{display:block;}
+
+.overview-title{font-size:15px;font-weight:700;color:var(--text-1);margin-bottom:8px;}
+.overview-text{font-size:13.5px;color:var(--text-2);line-height:1.7;}
+
+.note-textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:12px 14px;font-size:13.5px;font-family:inherit;color:var(--text-1);
+  resize:vertical;min-height:120px;outline:none;transition:border-color .15s;background:var(--surface);
+}
+.note-textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(108,99,255,.1);}
+.btn-save-note{
+  margin-top:10px;background:var(--brand);color:#fff;border:none;
+  padding:8px 18px;border-radius:var(--radius-sm);font-family:inherit;
+  font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-save-note:hover{background:var(--brand-dark);}
+
+.resource-item{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;
+  text-decoration:none;color:inherit;transition:background .15s;
+}
+.resource-item:hover{background:var(--surface-3);}
+.resource-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.res-name{font-size:13.5px;font-weight:500;color:var(--text-1);}
+.res-type{font-size:11.5px;color:var(--text-3);text-transform:uppercase;}
+
+/* ── Nav bar ── */
+.nav-bar{
+  padding:10px 16px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);flex-shrink:0;
+  position:sticky;bottom:0;z-index:5;
+}
+.btn-nav{
+  padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:transparent;font-family:inherit;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;gap:6px;color:var(--text-1);transition:background .15s;
+}
+.btn-nav:hover{background:var(--surface-3);}
+.btn-nav:disabled{opacity:.35;cursor:not-allowed;}
+.btn-complete{
+  padding:8px 18px;border-radius:var(--radius-sm);border:none;
+  background:var(--brand);color:#fff;font-family:inherit;
+  font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:background .15s;
+}
+.btn-complete:hover{background:var(--brand-dark);}
+.btn-complete.done{background:#16A34A;}
+.btn-complete.done:hover{background:#15803D;}
+
+/* Toast */
+.toast-area{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast-msg{
+  padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:500;
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);
+  animation:tUp .2s ease;min-width:180px;
+}
+@keyframes tUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast-success{background:#EDFAF3;color:#166534;border:1px solid #BBF7D0;}
+.toast-info{background:var(--brand-light);color:var(--brand-dark);border:1px solid #C7D2FE;}
+
+/* Timestamp slider */
+.ts-bar{
+  padding:8px 16px 6px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;
+}
+.ts-row{display:flex;align-items:center;gap:10px;}
+.ts-label{font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace;min-width:38px;}
+.ts-slider{flex:1;-webkit-appearance:none;height:3px;border-radius:99px;background:var(--border);outline:none;cursor:pointer;}
+.ts-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--brand);cursor:pointer;}
+.ts-hint{font-size:10.5px;color:var(--text-3);text-align:center;margin-top:3px;}
+
+/* ═══════════════════════════════════════
+   MOBILE RESPONSIVE
+   ═══════════════════════════════════════ */
+
+/* Tablet & mobile (≤ 768px): stack layout */
+@media (max-width: 768px) {
+  html, body { overflow: auto; }
+
+  /* Layout chuyển sang dọc */
+  .layout {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100svh - 52px);
+  }
+
+  /* Left panel: full width, không scroll riêng */
+  .left { overflow-y: visible; flex: none; }
+
+  /* Ẩn resizer */
+  .resizer { display: none; }
+
+  /* Right panel: full width, chiều cao cố định ở dưới */
+  .right {
+    width: 100%;
+    min-width: 0;
+    height: 380px;
+    flex-shrink: 0;
+    border-top: 2px solid rgba(255,255,255,.1);
+  }
+
+  /* Topbar: ẩn tên bài học, giữ progress */
+  .course-name-bar, .topbar-sep { display: none; }
+  .progress-bar-top { width: 70px; }
+
+  /* Timestamp slider: lớn hơn để dễ chạm */
+  .ts-slider { height: 6px; }
+  .ts-slider::-webkit-slider-thumb { width: 20px; height: 20px; }
+  .ts-bar { padding: 10px 16px 8px; }
+
+  /* Nav bar: tăng touch target */
+  .btn-nav { padding: 11px 14px; font-size: 13px; min-height: 44px; }
+  .btn-complete { padding: 11px 18px; font-size: 13px; min-height: 44px; }
+  .nav-bar { padding: 10px 12px; gap: 8px; }
+
+  /* Bottom panel: gọn hơn */
+  .bottom-content { padding: 14px 16px; min-height: auto; }
+  .note-textarea { min-height: 80px; }
+
+  /* Subtitle lang buttons: lớn hơn */
+  .lang-btn { padding: 8px 16px; font-size: 13px; min-height: 36px; }
+
+  /* SRT lines: dễ chạm hơn */
+  .srt-line { padding: 11px 14px; }
+
+  /* Lesson items: tăng font */
+  .l-title { font-size: 13.5px; }
+  .sec-title-text { font-size: 14px; }
+}
+
+/* Small phone (≤ 480px) */
+@media (max-width: 480px) {
+  .right { height: 320px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .prog-text-top { display: none; }
+  .btab { padding: 10px 12px; font-size: 12.5px; }
+  .overview-title { font-size: 14px; }
+  .overview-text { font-size: 13px; }
+  .toast-area { bottom: 70px; right: 12px; left: 12px; }
+  .toast-msg { min-width: 0; }
+}

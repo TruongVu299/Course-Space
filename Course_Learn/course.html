@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khóa học — LearnSpace</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#6C63FF;--brand-dark:#4B44CC;--brand-light:#EEF0FF;--surface:#FFFFFF;--surface-2:#F8F9FD;--surface-3:#F1F3FB;--border:#E4E7F0;--text-1:#0F1120;--text-2:#5C6180;--text-3:#9DA3BF;--radius:14px;--radius-sm:8px;--shadow:0 1px 3px rgba(15,17,32,.06),0 4px 16px rgba(15,17,32,.06);}
+*{box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--surface-2);color:var(--text-1);font-size:14px;min-height:100vh;}
+
+.topbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);height:56px;padding:0 24px;display:flex;align-items:center;gap:12px;}
+.topbar a{color:var(--text-2);text-decoration:none;font-size:13.5px;display:flex;align-items:center;gap:6px;}
+.topbar a:hover{color:var(--brand);}
+.topbar-sep{color:var(--border);}
+.topbar-current{font-weight:600;color:var(--text-1);font-size:13.5px;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+
+/* Hero */
+.course-hero{background:linear-gradient(135deg,#6C63FF 0%,#4B44CC 100%);padding:36px 32px;color:#fff;position:relative;overflow:hidden;}
+.course-hero::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06);right:-80px;top:-80px;}
+.hero-emoji{font-size:48px;margin-bottom:12px;display:block;}
+.hero-title{font-size:24px;font-weight:800;margin:0 0 8px;}
+.hero-desc{font-size:14px;opacity:.8;margin:0 0 20px;max-width:600px;line-height:1.6;}
+.hero-meta{display:flex;gap:16px;flex-wrap:wrap;}
+.hero-meta-item{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85;}
+
+/* Progress banner */
+.progress-banner{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;gap:20px;}
+.prog-circle{position:relative;width:54px;height:54px;flex-shrink:0;}
+.prog-circle svg{transform:rotate(-90deg);}
+.prog-circle .pct-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--brand);}
+.prog-info{flex:1;}
+.prog-label{font-size:13.5px;font-weight:600;color:var(--text-1);margin-bottom:3px;}
+.prog-sub{font-size:12.5px;color:var(--text-3);}
+.btn-resume{background:var(--brand);color:#fff;border:none;padding:10px 20px;border-radius:var(--radius-sm);font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s;}
+.btn-resume:hover{background:var(--brand-dark);}
+
+/* Content */
+.content{padding:28px 32px;}
+
+/* Section accordion */
+.section-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow);}
+.section-head{padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;transition:background .15s;}
+.section-head:hover{background:var(--surface-3);}
+.section-chevron{color:var(--text-3);font-size:14px;transition:transform .2s;flex-shrink:0;}
+.section-head.open .section-chevron{transform:rotate(90deg);}
+.section-order{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-light);padding:2px 8px;border-radius:4px;flex-shrink:0;}
+.section-name{font-weight:700;font-size:14.5px;flex:1;}
+.section-prog{font-size:12px;color:var(--text-3);}
+
+.section-body{display:none;}
+.section-body.open{display:block;}
+
+/* Lesson row */
+.lesson-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 18px 12px 44px;
+  border-top:1px solid var(--border);
+  cursor:pointer;text-decoration:none;color:inherit;
+  transition:background .12s;
+}
+.lesson-row:hover{background:var(--surface-3);}
+.lesson-row.current{background:var(--brand-light);}
+
+.lesson-status{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.lesson-status.done{background:var(--brand);border-color:var(--brand);}
+.lesson-status.playing{border-color:var(--brand);}
+.lesson-status i{font-size:10px;color:#fff;}
+.lesson-status.playing i{color:var(--brand);}
+
+.lesson-title{flex:1;font-size:13.5px;line-height:1.4;}
+.lesson-title.current-title{font-weight:600;color:var(--brand);}
+.lesson-duration{font-size:12px;color:var(--text-3);flex-shrink:0;font-variant-numeric:tabular-nums;}
+.lesson-resources{display:flex;gap:4px;flex-shrink:0;}
+.res-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:500;}
+.res-pdf{background:#FEF2F2;color:#DC2626;}
+.res-html{background:#FFF7ED;color:#C2410C;}
+
+/* Skeleton */
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+@media(max-width:768px){
+  .course-hero,.progress-banner,.content{padding-left:16px;padding-right:16px;}
+  .hero-title{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="dashboard.html"><i class="bi bi-house-fill"></i> Dashboard</a>
+  <span class="topbar-sep">/</span>
+  <span class="topbar-current" id="breadcrumb">...</span>
+  <div class="topbar-right">
+    <div class="avatar" id="userAvatar">?</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="course-hero">
+  <span class="hero-emoji" id="heroEmoji">📚</span>
+  <h1 class="hero-title" id="heroTitle">Đang tải...</h1>
+  <p class="hero-desc" id="heroDesc"></p>
+  <div class="hero-meta" id="heroMeta"></div>
+</div>
+
+<!-- Progress -->
+<div class="progress-banner">
+  <div class="prog-circle">
+    <svg width="54" height="54" viewBox="0 0 54 54">
+      <circle cx="27" cy="27" r="22" fill="none" stroke="#E4E7F0" stroke-width="5"/>
+      <circle cx="27" cy="27" r="22" fill="none" stroke="#6C63FF" stroke-width="5"
+        stroke-dasharray="138.2" id="progCircle" stroke-dashoffset="138.2" stroke-linecap="round"/>
+    </svg>
+    <div class="pct-text" id="progPct">0%</div>
+  </div>
+  <div class="prog-info">
+    <div class="prog-label" id="progLabel">0 / 0 bài học hoàn thành</div>
+    <div class="prog-sub" id="progSub">Bắt đầu học ngay hôm nay!</div>
+  </div>
+  <button class="btn-resume" id="btnResume" onclick="resumeLearning()">
+    <i class="bi bi-play-fill"></i> <span id="resumeText">Bắt đầu học</span>
+  </button>
+</div>
+
+<!-- Sections -->
+<div class="content">
+  <div id="sectionsWrap">
+    <div class="section-block">
+      <div class="section-head"><div class="skeleton" style="height:16px;flex:1"></div></div>
+    </div>
+    <div class="section-block">
+      <div class="section-head"><div class="skeleton" style="height:16px;flex:1"></div></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth, logout, db } from './js/auth.js';
+import {
+  doc, getDoc, getDocs, collection, query, orderBy
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const sectionsCol = (cid)      => collection(db,'courses',cid,'sections');
+const lessonsCol  = (cid, sid) => collection(db,'courses',cid,'sections',sid,'lessons');
+
+const params   = new URLSearchParams(location.search);
+const courseId = params.get('id');
+if (!courseId) location.href = 'dashboard.html';
+
+const EMOJIS = ['📚','🎯','💡','🚀','🌟','🎓'];
+let resumeLessonId = null;
+
+requireAuth(async user => {
+  document.getElementById('userAvatar').textContent = (user.displayName||'U')[0].toUpperCase();
+  await loadCourse();
+});
+
+async function loadCourse() {
+  const courseSnap = await getDoc(doc(db,'courses',courseId));
+  if (!courseSnap.exists()) { location.href='dashboard.html'; return; }
+  const course = courseSnap.data();
+
+  // Header
+  const emojiIdx = Math.abs(courseId.charCodeAt(0)) % EMOJIS.length;
+  document.getElementById('heroEmoji').textContent = EMOJIS[emojiIdx];
+  document.getElementById('heroTitle').textContent = course.title;
+  document.getElementById('heroDesc').textContent  = course.description || '';
+  document.getElementById('breadcrumb').textContent = course.title;
+
+  // Load sections + lessons + progress song song
+  const [sectionsSnap, progressSnap] = await Promise.all([
+    getDocs(query(sectionsCol(courseId), orderBy('order'))),
+    getDocs(collection(db,'progress'))
+  ]);
+  const sections = sectionsSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+  const progressMap = {};
+  progressSnap.forEach(d => { progressMap[d.id] = d.data().completed||false; });
+
+  let totalLessons = 0, totalDone = 0;
+  const allLessons = [];
+
+  const wrap = document.getElementById('sectionsWrap');
+  wrap.innerHTML = '';
+
+  for (const sec of sections) {
+    const lessonsSnap = await getDocs(query(lessonsCol(courseId, sec.id), orderBy('order')));
+    const lessons = lessonsSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+    totalLessons += lessons.length;
+
+    let secDone = 0;
+    const lessonRows = [];
+    for (const l of lessons) {
+      const done = progressMap[l.id] || false;
+      if (done) { secDone++; totalDone++; }
+      allLessons.push({ ...l, done });
+      lessonRows.push({ ...l, done });
+    }
+
+    wrap.appendChild(buildSectionBlock(sec, lessonRows, secDone));
+  }
+
+  // Progress
+  updateProgress(totalDone, totalLessons);
+
+  // Resume: first incomplete lesson
+  const firstIncomplete = allLessons.find(l => !l.done);
+  resumeLessonId = firstIncomplete?.id || allLessons[allLessons.length-1]?.id;
+  if (totalDone > 0 && totalDone < totalLessons) {
+    document.getElementById('resumeText').textContent = 'Tiếp tục học';
+  } else if (totalDone === totalLessons && totalLessons > 0) {
+    document.getElementById('resumeText').textContent = 'Ôn lại từ đầu';
+    document.getElementById('btnResume').style.background = '#16A34A';
+    resumeLessonId = allLessons[0]?.id;
+  }
+
+  // Hero meta
+  document.getElementById('heroMeta').innerHTML = `
+    <div class="hero-meta-item"><i class="bi bi-collection"></i> ${sections.length} sections</div>
+    <div class="hero-meta-item"><i class="bi bi-play-circle"></i> ${totalLessons} bài học</div>
+    <div class="hero-meta-item"><i class="bi bi-check2-circle"></i> ${totalDone} đã hoàn thành</div>
+  `;
+}
+
+function buildSectionBlock(sec, lessons, secDone) {
+  const block = document.createElement('div');
+  block.className = 'section-block';
+
+  const isOpen = secDone < lessons.length; // Mở section chưa xong
+
+  block.innerHTML = `
+    <div class="section-head ${isOpen ? 'open' : ''}">
+      <i class="bi bi-chevron-right section-chevron"></i>
+      <span class="section-order">S${sec.order}</span>
+      <span class="section-name">${escHtml(sec.title)}</span>
+      <span class="section-prog">${secDone}/${lessons.length}</span>
+    </div>
+    <div class="section-body ${isOpen ? 'open' : ''}">
+      ${lessons.map(l => buildLessonRow(l)).join('')}
+    </div>
+  `;
+
+  block.querySelector('.section-head').addEventListener('click', function() {
+    this.classList.toggle('open');
+    block.querySelector('.section-body').classList.toggle('open');
+  });
+
+  return block;
+}
+
+function buildLessonRow(l) {
+  const dur = l.duration ? fmtDur(l.duration) : '';
+  const resources = (l.resources||[]).map(r =>
+    `<span class="res-tag res-${r.type}">${r.type.toUpperCase()}</span>`
+  ).join('');
+
+  let statusHtml = '';
+  if (l.done) {
+    statusHtml = `<div class="lesson-status done"><i class="bi bi-check"></i></div>`;
+  } else {
+    statusHtml = `<div class="lesson-status playing"><i class="bi bi-play-fill" style="font-size:9px;color:var(--brand)"></i></div>`;
+  }
+
+  return `
+    <a href="lesson.html?id=${l.id}" class="lesson-row ${!l.done ? '' : ''}">
+      ${statusHtml}
+      <span class="lesson-title ${!l.done ? '' : ''}">${escHtml(l.title)}</span>
+      <div class="lesson-resources">${resources}</div>
+      ${dur ? `<span class="lesson-duration">${dur}</span>` : ''}
+    </a>
+  `;
+}
+
+function updateProgress(done, total) {
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  const circ = 2 * Math.PI * 22;
+  document.getElementById('progCircle').style.strokeDashoffset = circ - (circ * pct / 100);
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progLabel').textContent = `${done} / ${total} bài học hoàn thành`;
+  if (pct === 100) document.getElementById('progSub').textContent = '🎉 Xuất sắc! Bạn đã hoàn thành khóa học!';
+  else if (pct > 0) document.getElementById('progSub').textContent = `Còn ${total-done} bài nữa là xong!`;
+}
+
+window.resumeLearning = () => {
+  if (resumeLessonId) window.location.href = `lesson.html?id=${resumeLessonId}`;
+};
+
+function fmtDur(s) {
+  const m = Math.floor(s/60), ss = s%60;
+  return `${m}:${String(ss).padStart(2,'0')}`;
+}
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

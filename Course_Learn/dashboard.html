@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — LearnSpace</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- Topbar -->
+<nav class="topbar">
+  <a href="dashboard.html" class="topbar-logo">
+    <div class="topbar-icon"><i class="bi bi-play-fill"></i></div>
+    <span class="topbar-name">LearnSpace</span>
+  </a>
+  <div class="topbar-right">
+    <div class="user-menu" id="userMenu">
+      <div class="user-menu-trigger" onclick="toggleUserMenu()" id="userMenuTrigger">
+        <div class="topbar-avatar" id="userAvatar">?</div>
+        <span class="topbar-name-text" id="userName"></span>
+        <i class="bi bi-chevron-down" style="font-size:11px;color:var(--text-3)"></i>
+      </div>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="dropdown-header">
+          <div class="dropdown-header-name" id="dropdownName">—</div>
+          <div class="dropdown-header-email" id="dropdownEmail"></div>
+        </div>
+        <a href="admin.html" class="dropdown-item"><i class="bi bi-shield-lock" style="color:var(--brand)"></i> Trang Admin</a>
+        <hr class="dropdown-divider">
+        <div class="dropdown-item danger" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Đăng xuất</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero-banner">
+  <!-- Decorative blobs -->
+  <div class="hero-blob b1"></div>
+  <div class="hero-blob b2"></div>
+  <div class="hero-blob b3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge"><i class="bi bi-stars"></i> LearnSpace</div>
+      <h1 class="greeting" id="greeting">Chào buổi sáng 👋</h1>
+      <p class="greeting-sub">Hôm nay bạn muốn học gì? Hãy tiếp tục hành trình của mình.</p>
+      <div id="heroCta" style="display:none">
+        <div class="hero-cta-btn" id="heroCtaBtn">
+          <div class="hero-cta-icon"><i class="bi bi-play-fill"></i></div>
+          <div>
+            <div class="hero-cta-label">Tiếp tục học</div>
+            <div class="hero-cta-title" id="heroCtaTitle">...</div>
+          </div>
+          <i class="bi bi-arrow-right hero-cta-arrow"></i>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right" aria-hidden="true">
+      <div class="hero-deco-card hdc-1"><i class="bi bi-check2-circle"></i><span id="heroDecoDone">0</span><small>bài xong</small></div>
+      <div class="hero-deco-card hdc-2"><i class="bi bi-fire"></i><span id="heroDecoProgress">0</span><small>đang học</small></div>
+      <div class="hero-deco-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="10"
+            stroke-dasharray="314" id="heroRingCircle" stroke-dashoffset="314"
+            stroke-linecap="round" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="hero-ring-inner"><span id="heroRingPct">0%</span><small>tổng tiến độ</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-icon" style="background:#EEF0FF;color:var(--brand)"><i class="bi bi-collection-play"></i></div><div class="stat-value skeleton" style="height:28px;width:40px"> </div><div class="stat-label">Khóa học</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#EDFAF3;color:#16A34A"><i class="bi bi-check2-circle"></i></div><div class="stat-value skeleton" style="height:28px;width:40px"> </div><div class="stat-label">Bài đã học</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FFF7ED;color:#C2410C"><i class="bi bi-fire"></i></div><div class="stat-value skeleton" style="height:28px;width:40px"> </div><div class="stat-label">Hoàn thành</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;color:#DC2626"><i class="bi bi-clock-history"></i></div><div class="stat-value skeleton" style="height:28px;width:40px"> </div><div class="stat-label">Đang học</div></div>
+  </div>
+</div>
+
+<!-- Courses -->
+<div class="courses-wrap">
+  <!-- Continue watching -->
+  <div id="continueWrap" style="display:none">
+    <div class="section-title"><i class="bi bi-play-circle-fill"></i> Tiếp tục học</div>
+    <div class="continue-card" id="continueCard" onclick="">
+      <div class="continue-icon"><i class="bi bi-play-fill"></i></div>
+      <div>
+        <div class="continue-title">Đang học</div>
+        <div class="continue-lesson" id="continueLessonName">...</div>
+        <div class="continue-course" id="continueCourseName">...</div>
+      </div>
+      <i class="bi bi-arrow-right-circle-fill continue-arrow"></i>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div class="section-title" style="margin:0"><i class="bi bi-grid-1x2-fill"></i> Tất cả khóa học</div>
+    <span id="courseCount" style="font-size:12.5px;color:var(--text-3)"></span>
+  </div>
+  <div class="cat-filter" id="catFilter"></div>
+  <div class="row g-3" id="courseGrid">
+    <!-- Skeleton -->
+    <div class="col-md-4 col-lg-3">
+      <div class="course-card">
+        <div class="course-thumb skeleton" style="height:140px;border-radius:0"></div>
+        <div class="course-body">
+          <div class="skeleton" style="height:16px;margin-bottom:8px"></div>
+          <div class="skeleton" style="height:12px;width:60%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <div class="course-card">
+        <div class="course-thumb skeleton" style="height:140px;border-radius:0"></div>
+        <div class="course-body">
+          <div class="skeleton" style="height:16px;margin-bottom:8px"></div>
+          <div class="skeleton" style="height:12px;width:60%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo"><i class="bi bi-play-fill"></i></div>
+      <div>
+        <div class="footer-brand-name">LearnSpace</div>
+        <div class="footer-brand-sub">Học bất cứ lúc nào, bất cứ nơi đâu</div>
+      </div>
+    </div>
+    <nav class="footer-links">
+      <a href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a>
+      <a href="admin.html"><i class="bi bi-shield-lock"></i> Admin</a>
+    </nav>
+    <div class="footer-copy">© <span id="footerYear"></span> LearnSpace · Built with ❤️</div>
+  </div>
+</footer>
+
+<script type="module">
+import { requireAuth, logout, db } from './js/auth.js';
+import {
+  collection, getDocs, query, orderBy
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const EMOJIS   = ['📚','🎯','💡','🚀','🌟','🎓','🔥','⚡','🧠','🎨','🌐','🛠️'];
+const CAT_COLORS = { // category → màu accent (index gradient)
+  'lập trình': 0, 'backend': 0, 'frontend': 4, 'web': 4,
+  'thiết kế': 1, 'design': 1,
+  'ngôn ngữ': 2, 'english': 2, 'tiếng anh': 2,
+  'data': 3, 'ai': 3, 'machine learning': 3,
+  'mobile': 5, 'flutter': 5, 'react native': 5,
+};
+let allCourseData = [];
+let activeCategory = 'all';
+
+requireAuth(async user => {
+  document.getElementById('userName').textContent = user.displayName?.split(' ')[0] || '';
+  document.getElementById('userAvatar').textContent = (user.displayName || 'U')[0].toUpperCase();
+  document.getElementById('dropdownName').textContent = user.displayName || 'User';
+  document.getElementById('dropdownEmail').textContent = user.email || '';
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+  document.getElementById('greeting').textContent = greet + ' ' + (user.displayName?.split(' ').pop() || '') + ' 👋';
+  await loadDashboard();
+});
+
+async function loadDashboard() {
+  const [coursesSnap, progressSnap] = await Promise.all([
+    getDocs(collection(db, 'courses')),
+    getDocs(collection(db, 'progress'))
+  ]);
+
+  const courses = coursesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const progressMap = {};
+  progressSnap.forEach(d => { progressMap[d.id] = d.data().completed || false; });
+
+  // Load lessons từ subcollection cho từng khóa (song song)
+  const courseData = await Promise.all(courses.map(async (course, i) => {
+    const secSnap = await getDocs(query(collection(db, 'courses', course.id, 'sections'), orderBy('order')));
+
+    // Load tất cả sections' lessons song song
+    const lessonSnaps = await Promise.all(
+      secSnap.docs.map(sd => getDocs(query(collection(db, 'courses', course.id, 'sections', sd.id, 'lessons'), orderBy('order'))))
+    );
+
+    const allLessons = [];
+    secSnap.docs.forEach((sd, si) => {
+      lessonSnaps[si].docs.forEach(ld => allLessons.push({ id: ld.id, ...ld.data() }));
+    });
+
+    let completed = 0, firstIncomplete = null;
+    for (const l of allLessons) {
+      if (progressMap[l.id]) completed++;
+      else if (!firstIncomplete) firstIncomplete = l;
+    }
+
+    const totalDuration = allLessons.reduce((s, l) => s + (l.duration || 0), 0);
+    return {
+      ...course,
+      total: allLessons.length,
+      completed,
+      totalDuration,
+      targetLesson: firstIncomplete || allLessons[0] || null,
+    };
+  }));
+
+  let totalCompleted = 0, inProgress = 0;
+  courseData.forEach(c => {
+    totalCompleted += c.completed;
+    if (c.completed > 0 && c.completed < c.total) inProgress++;
+  });
+
+  updateStats(
+    courses.length,
+    totalCompleted,
+    courseData.filter(c => c.completed === c.total && c.total > 0).length,
+    inProgress
+  );
+
+  // Hero deco ring + mini cards
+  const totalAll = courseData.reduce((s, c) => s + c.total, 0);
+  const doneAll  = courseData.reduce((s, c) => s + c.completed, 0);
+  const pctAll   = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
+  const circumference = 314;
+  const offset = circumference - (circumference * pctAll / 100);
+  const ringEl = document.getElementById('heroRingCircle');
+  if (ringEl) { ringEl.style.transition='stroke-dashoffset .8s ease'; ringEl.style.strokeDashoffset = offset; }
+  const pctEl = document.getElementById('heroRingPct'); if (pctEl) pctEl.textContent = pctAll + '%';
+  const decoDone = document.getElementById('heroDecoDone'); if (decoDone) decoDone.textContent = doneAll;
+  const decoProg = document.getElementById('heroDecoProgress'); if (decoProg) decoProg.textContent = inProgress;
+
+  // Hero CTA
+  const resumeCourse = courseData.find(c => c.completed > 0 && c.completed < c.total && c.targetLesson);
+  if (resumeCourse) {
+    document.getElementById('heroCta').style.display = 'block';
+    document.getElementById('heroCtaTitle').textContent = resumeCourse.targetLesson.title;
+    document.getElementById('heroCtaBtn').onclick = () => {
+      window.location.href = `lesson.html?id=${resumeCourse.targetLesson.id}`;
+    };
+  }
+
+  // Continue card (legacy, giờ ẩn)
+  const continueWrap = document.getElementById('continueWrap');
+  if (continueWrap) continueWrap.style.display = 'none';
+
+  allCourseData = courseData;
+  buildCategoryTabs(courseData);
+  renderCourses(courseData);
+}
+
+function updateStats(courses, completed, done, inProg) {
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-icon" style="background:#EEF0FF;color:var(--brand)"><i class="bi bi-collection-play"></i></div><div class="stat-value">${courses}</div><div class="stat-label">Khóa học</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#EDFAF3;color:#16A34A"><i class="bi bi-check2-circle"></i></div><div class="stat-value">${completed}</div><div class="stat-label">Bài đã học</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FFF7ED;color:#C2410C"><i class="bi bi-fire"></i></div><div class="stat-value">${done}</div><div class="stat-label">Hoàn thành</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FEF2F2;color:#DC2626"><i class="bi bi-clock-history"></i></div><div class="stat-value">${inProg}</div><div class="stat-label">Đang học</div></div>
+  `;
+}
+
+function getColorIndex(course) {
+  const key = (course.category || '').toLowerCase();
+  for (const [k, v] of Object.entries(CAT_COLORS)) {
+    if (key.includes(k)) return v;
+  }
+  // fallback: hash title
+  let h = 0;
+  for (const ch of course.title) h = (h * 31 + ch.charCodeAt(0)) & 0xffff;
+  return h % 6;
+}
+
+function formatDuration(secs) {
+  if (!secs) return null;
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  return h > 0 ? `${h}h ${m > 0 ? m + 'p' : ''}`.trim() : `${m}p`;
+}
+
+function buildCategoryTabs(courses) {
+  const cats = new Set();
+  courses.forEach(c => { if (c.category) cats.add(c.category); });
+  const tabEl = document.getElementById('catFilter');
+  if (cats.size === 0) { tabEl.style.display = 'none'; return; }
+  const all = ['all', ...cats];
+  const labels = { all: 'Tất cả' };
+  tabEl.innerHTML = all.map(cat => `
+    <button class="cat-tab${cat === activeCategory ? ' active' : ''}" onclick="filterByCategory('${cat}')">
+      ${escHtml(labels[cat] || cat)}
+    </button>`).join('');
+}
+
+window.filterByCategory = function(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.trim() === (cat === 'all' ? 'Tất cả' : cat));
+  });
+  const filtered = cat === 'all' ? allCourseData : allCourseData.filter(c => c.category === cat);
+  renderCourses(filtered);
+};
+
+function renderCourses(courses) {
+  const grid = document.getElementById('courseGrid');
+  const countEl = document.getElementById('courseCount');
+  if (countEl) countEl.textContent = courses.length + ' khóa học';
+
+  if (!courses.length) {
+    grid.innerHTML = `<div class="col-12"><div class="empty-state">
+      <i class="bi bi-collection-play"></i>
+      <p>Chưa có khóa học nào. Hãy vào Admin để import khóa học từ Google Drive.</p>
+      <a href="admin.html" style="background:var(--brand);color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600">Vào Admin →</a>
+    </div></div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  courses.forEach((c, i) => {
+    const pct   = c.total > 0 ? Math.round((c.completed / c.total) * 100) : 0;
+    const href  = c.targetLesson ? `lesson.html?id=${c.targetLesson.id}` : '#';
+    const ci    = getColorIndex(c);
+    const dur   = formatDuration(c.totalDuration);
+    const emoji = EMOJIS[ci * 2 % EMOJIS.length];
+
+    const statusHtml = pct === 100
+      ? '<span class="thumb-status status-done"><i class="bi bi-check-circle-fill"></i> Hoàn thành</span>'
+      : c.completed > 0
+        ? '<span class="thumb-status status-active"><i class="bi bi-play-fill"></i> Đang học</span>'
+        : '<span class="thumb-status status-new">Chưa học</span>';
+
+    const btnHtml = pct === 100
+      ? `<div class="resume-btn-card done-btn"><i class="bi bi-check-circle-fill"></i> Đã hoàn thành</div>`
+      : c.completed > 0
+        ? `<div class="resume-btn-card"><i class="bi bi-play-fill"></i> Tiếp tục — Bài ${c.completed + 1}/${c.total}</div>`
+        : `<div class="resume-btn-card"><i class="bi bi-play-fill"></i> Bắt đầu học</div>`;
+
+    const catHtml = c.category
+      ? `<div class="course-category">${escHtml(c.category)}</div>`
+      : '';
+
+    const metaItems = [];
+    if (dur) metaItems.push(`<i class="bi bi-clock"></i> ${dur}`);
+    metaItems.push(`<i class="bi bi-collection-play"></i> ${c.total} bài`);
+
+    const barColor = pct === 100 ? '#22C55E' : 'var(--brand)';
+
+    const col = document.createElement('div');
+    col.className = 'col-sm-6 col-md-4 col-lg-3';
+    col.innerHTML = `
+      <a href="${href}" class="course-card">
+        <div class="course-thumb gthumb-${ci}">
+          ${statusHtml}
+          <div class="thumb-circle gcircle-${ci}">${emoji}</div>
+        </div>
+        <div class="course-body">
+          ${catHtml}
+          <div class="course-name">${escHtml(c.title)}</div>
+          <div class="course-meta">${metaItems.join('')}</div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Tiến trình</span>
+              <span class="pct">${pct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div>
+          </div>
+          ${btnHtml}
+        </div>
+      </a>`;
+    grid.appendChild(col);
+  });
+}
+
+window.handleLogout = () => { logout(); };
+
+window.toggleUserMenu = function() {
+  document.getElementById('userDropdown').classList.toggle('open');
+};
+
+// Đóng dropdown khi click ra ngoài
+document.addEventListener('click', e => {
+  const menu = document.getElementById('userMenu');
+  if (menu && !menu.contains(e.target)) {
+    document.getElementById('userDropdown').classList.remove('open');
+  }
+});
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

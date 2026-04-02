@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài học — LearnSpace</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lesson.css">
+
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a href="dashboard.html"><i class="bi bi-house"></i></a>
+  <span class="topbar-sep">/</span>
+  <a href="#" id="courseLink" class="course-name-bar">...</a>
+  <div class="topbar-right">
+    <div class="progress-bar-top"><div class="progress-fill-top" id="topProgFill" style="width:0%"></div></div>
+    <span class="prog-text-top" id="topProgText">0%</span>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- LEFT -->
+  <div class="left">
+    <!-- Video -->
+    <div class="video-wrap" id="videoWrap">
+      <iframe id="videoFrame" src="" allowfullscreen allow="autoplay"></iframe>
+    </div>
+
+    <!-- Timestamp slider -->
+    <div class="ts-bar">
+      <div class="ts-row">
+        <span class="ts-label" id="tsDisplay">00:00</span>
+        <input type="range" class="ts-slider" id="tsSlider" min="0" max="100" value="0">
+        <span class="ts-label" id="tsDurDisplay" style="text-align:right">--:--</span>
+      </div>
+      <div class="ts-hint">Kéo thanh để sync highlight phụ đề</div>
+    </div>
+
+    <!-- Bottom tabs -->
+    <div class="bottom-section">
+      <div class="bottom-tabs">
+        <div class="btab active" onclick="switchBottom(this,'overview')">Tổng quan</div>
+        <div class="btab" onclick="switchBottom(this,'notes')">Ghi chú</div>
+        <div class="btab" onclick="switchBottom(this,'resources')">Tài nguyên</div>
+      </div>
+      <div class="bottom-content">
+        <div class="bc-panel active" id="bc-overview">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap">
+            <div class="overview-title" id="overviewTitle" style="margin:0">...</div>
+            <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap">
+              <a id="driveLink" href="#" target="_blank" rel="noopener"
+                style="display:none;align-items:center;gap:5px;
+                       padding:5px 12px;border-radius:6px;border:1px solid var(--border);
+                       font-size:12px;font-weight:600;color:var(--text-2);text-decoration:none;
+                       background:var(--surface-2);transition:background .15s;white-space:nowrap"
+                onmouseover="this.style.background='var(--surface-3)'"
+                onmouseout="this.style.background='var(--surface-2)'">
+                <i class="bi bi-google" style="font-size:13px;color:#4285F4"></i> Google Drive
+              </a>
+              <a id="captionLink" href="#" target="_blank" rel="noopener"
+                style="display:none;align-items:center;gap:5px;
+                       padding:5px 12px;border-radius:6px;border:1px solid #BFDBFE;
+                       font-size:12px;font-weight:600;color:#1D4ED8;text-decoration:none;
+                       background:#EFF6FF;transition:background .15s;white-space:nowrap"
+                onmouseover="this.style.background='#DBEAFE'"
+                onmouseout="this.style.background='#EFF6FF'"
+                title="Mở trang chỉnh sửa phụ đề trên Google Drive">
+                <i class="bi bi-badge-cc" style="font-size:14px"></i> Sửa phụ đề
+              </a>
+            </div>
+          </div>
+          <div class="overview-text" id="overviewText">Đang tải thông tin bài học...</div>
+        </div>
+        <div class="bc-panel" id="bc-notes">
+          <div class="overview-title">Ghi chú của tôi</div>
+          <textarea class="note-textarea" id="noteArea" placeholder="Nhập ghi chú cho bài học này..."></textarea>
+          <button class="btn-save-note" onclick="saveNote()"><i class="bi bi-check2"></i> Lưu ghi chú</button>
+        </div>
+        <div class="bc-panel" id="bc-resources">
+          <div class="overview-title" style="margin-bottom:12px">Tài nguyên đính kèm</div>
+          <div id="resourceList"><span style="color:var(--text-3)">Không có tài nguyên.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-bar">
+      <button class="btn-nav" id="btnPrev" onclick="goLesson(-1)"><i class="bi bi-chevron-left"></i> Bài trước</button>
+      <button class="btn-complete" id="btnComplete" onclick="toggleComplete()">
+        <i class="bi bi-check2-circle" id="completeIcon"></i>
+        <span id="completeText">Đánh dấu hoàn thành</span>
+      </button>
+      <button class="btn-nav" id="btnNext" onclick="goLesson(1)">Bài tiếp <i class="bi bi-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Resizer -->
+  <div class="resizer" id="resizer"></div>
+
+  <!-- RIGHT -->
+  <div class="right" id="rightPanel">
+    <div class="right-tabs">
+      <div class="rtab active" onclick="switchRight(this,'lessons')"><i class="bi bi-list-ul me-1"></i>Bài học</div>
+      <div class="rtab" onclick="switchRight(this,'transcript')"><i class="bi bi-card-text me-1"></i>Phụ đề</div>
+    </div>
+
+    <!-- Lessons panel -->
+    <div class="panel" id="panel-lessons" style="display:block"></div>
+
+    <!-- Transcript panel -->
+    <div class="panel srt-panel" id="panel-transcript" style="display:none">
+      <div class="srt-controls">
+        <button class="lang-btn active" onclick="setSrtLang(this,'en')">EN</button>
+        <button class="lang-btn" onclick="setSrtLang(this,'vi')">VI</button>
+        <button class="lang-btn" onclick="setSrtLang(this,'vi-en')">VI-EN</button>
+      </div>
+      <div class="srt-list" id="srtList"><div class="srt-empty"><i class="bi bi-card-text" style="font-size:28px;display:block;margin-bottom:8px"></i>Chưa có phụ đề</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-area" id="toastArea"></div>
+
+<script type="module">
+import { requireAuth, db } from './js/auth.js';
+import { getFileContent, buildEmbedUrl, buildDownloadUrl } from './js/drive.js';
+import { parseSRT, formatTime } from './js/srt-parser.js';
+import { markLessonComplete, markLessonIncomplete, saveNote as saveNoteFS, getLessonProgress, getCourseProgress } from './js/progress.js';
+import {
+  doc, getDoc, getDocs, collection, query, orderBy
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// Subcollection helpers
+const sectionsCol = (cid)           => collection(db,'courses',cid,'sections');
+const lessonsCol  = (cid,sid)       => collection(db,'courses',cid,'sections',sid,'lessons');
+const lessonDocRef = (cid,sid,lid)  => doc(db,'courses',cid,'sections',sid,'lessons',lid);
+
+// ── State ──
+const params   = new URLSearchParams(location.search);
+let   lessonId = params.get('id');
+if (!lessonId) location.href = 'dashboard.html';
+
+let lesson     = null;
+let allLessons = [];
+let srtData    = { en: [], vi: [], 'vi-en': [] };
+let currentLang = 'en';
+let isCompleted = false;
+
+requireAuth(async () => { await init(); });
+
+async function init() {
+  // Load lesson — lesson doc lưu courseId + sectionId để build path
+  // Dùng collectionGroup để tìm lesson theo id
+  // Cách đơn giản: lesson doc path = courses/{cid}/sections/{sid}/lessons/{lid}
+  // Ta cần tìm lesson này, nhưng không biết sectionId → dùng helper findLesson
+  lesson = await findLesson(lessonId);
+  if (!lesson) { location.href='dashboard.html'; return; }
+
+  // Load course info
+  const courseSnap = await getDoc(doc(db,'courses',lesson.courseId));
+  const course = courseSnap.data();
+  document.getElementById('courseLink').textContent = course.title;
+  document.getElementById('courseLink').href = `course.html?id=${lesson.courseId}`;
+  document.title = lesson.title + ' — LearnSpace';
+  document.getElementById('overviewTitle').textContent = lesson.title;
+  document.getElementById('overviewText').textContent = lesson.notes || 'Không có mô tả cho bài học này.';
+  setDriveLink(lesson.videoFileId);
+
+  // Set video
+  setVideoSize();
+  window.addEventListener('resize', setVideoSize);
+  if (lesson.videoFileId) {
+    document.getElementById('videoFrame').src = buildEmbedUrl(lesson.videoFileId);
+  }
+
+  // Duration slider
+  if (lesson.duration) {
+    document.getElementById('tsSlider').max = lesson.duration;
+    document.getElementById('tsDurDisplay').textContent = formatTime(lesson.duration);
+  }
+
+  // Progress
+  const p = await getLessonProgress(lessonId);
+  isCompleted = p.completed || false;
+  document.getElementById('noteArea').value = p.note || '';
+  updateCompleteBtn();
+
+  // Resources
+  renderResources(lesson.resources || []);
+
+  // Load all lessons for sidebar + nav
+  await loadAllLessons();
+
+  // Load SRT
+  loadSRT('en');
+
+  // Update top progress
+  const prog = await getCourseProgress(lesson.courseId);
+  document.getElementById('topProgFill').style.width = prog.percent + '%';
+  document.getElementById('topProgText').textContent = prog.percent + '%';
+
+  // Timestamp slider → sync transcript
+  document.getElementById('tsSlider').addEventListener('input', onSliderChange);
+}
+
+function setVideoSize() {
+  const wrap = document.getElementById('videoWrap');
+  document.getElementById('videoFrame').style.height = Math.round(wrap.offsetWidth * 9 / 16) + 'px';
+}
+
+// Tìm lesson theo ID bằng cách duyệt subcollection
+// lesson document lưu courseId + sectionId để build đường dẫn
+async function findLesson(lid) {
+  // Bước 1: tìm trong collection progress để lấy courseId/sectionId nếu có
+  // Cách nhanh nhất: dùng collectionGroup (cần enable trong Firestore rules)
+  // Fallback: lưu index doc riêng
+  // → Giải pháp đơn giản nhất: lưu thêm 1 flat doc lessonIndex/{lid} = {courseId, sectionId}
+  const idxSnap = await getDoc(doc(db,'lessonIndex',lid));
+  if (!idxSnap.exists()) return null;
+  const { courseId, sectionId } = idxSnap.data();
+  const snap = await getDoc(lessonDocRef(courseId, sectionId, lid));
+  if (!snap.exists()) return null;
+  return { id:snap.id, courseId, sectionId, ...snap.data() };
+}
+
+// Load danh sách tất cả lessons trong course (cho sidebar)
+async function loadAllLessons() {
+  const { courseId } = lesson;
+  const sectionsSnap = await getDocs(query(sectionsCol(courseId), orderBy('order')));
+  const panelEl = document.getElementById('panel-lessons');
+  panelEl.innerHTML = '';
+  allLessons = [];
+
+  const progressSnap = await getDocs(collection(db,'progress'));
+  const progressMap  = {};
+  progressSnap.forEach(d => { progressMap[d.id] = d.data().completed||false; });
+
+  for (const sd of sectionsSnap.docs) {
+    const sec = { id:sd.id, ...sd.data() };
+    const ls = await getDocs(query(lessonsCol(courseId, sec.id), orderBy('order')));
+    const lessonDocs = ls.docs.map(ld => ({ id:ld.id, courseId, sectionId:sec.id, ...ld.data() }));
+
+    const total     = lessonDocs.length;
+    const completed = lessonDocs.filter(l => progressMap[l.id]).length;
+    const allDone   = total > 0 && completed === total;
+    const containsActive = lessonDocs.some(l => l.id === lessonId);
+    const secContainerId = 'sec-lessons-' + sec.id;
+
+    // Section header
+    const header = document.createElement('div');
+    let secClass = 'sec-header';
+    if (allDone) secClass += ' all-done-sec';
+    else if (containsActive) secClass += ' has-active';
+    header.className = secClass;
+    header.innerHTML = `
+      <i class="bi bi-chevron-down sec-chevron"></i>
+      <span class="sec-title-text">${escHtml(sec.title)}</span>
+      <span class="sec-badge${allDone?' all-done':''}">${completed}/${total}</span>`;
+    header.addEventListener('click', () => {
+      header.classList.toggle('collapsed');
+      document.getElementById(secContainerId).classList.toggle('collapsed');
+    });
+    panelEl.appendChild(header);
+
+    // Lessons container
+    const container = document.createElement('div');
+    container.className = 'sec-lessons';
+    container.id = secContainerId;
+
+    for (const l of lessonDocs) {
+      allLessons.push(l);
+      const done = progressMap[l.id] || false;
+      const isActive = l.id === lessonId;
+
+      const a = document.createElement('a');
+      a.href = `lesson.html?id=${l.id}`;
+      a.dataset.lid = l.id;
+      a.className = `lesson-item${isActive ? ' active-lesson' : ''}`;
+      const checkContent = done
+        ? '<i class="bi bi-check2"></i>'
+        : isActive
+          ? '<i class="bi bi-play-fill"></i>'
+          : (l.order || '');
+      const metaHtml = isActive
+        ? `<div class="l-meta playing-meta"><i class="bi bi-play-fill" style="font-size:9px"></i> Đang xem${l.duration ? ' · ' + formatTime(l.duration) : ''}</div>`
+        : l.duration
+          ? `<div class="l-meta">${formatTime(l.duration)}</div>`
+          : '';
+      a.innerHTML = `
+        <div class="l-check ${done ? 'done' : isActive ? 'playing' : ''}">${checkContent}</div>
+        <div style="flex:1;min-width:0">
+          <div class="l-title${isActive ? ' active-title' : ''}">${escHtml(l.title)}</div>
+          ${metaHtml}
+        </div>`;
+      a.addEventListener('click', e => { e.preventDefault(); switchLesson(l.id); });
+      container.appendChild(a);
+    }
+
+    // Thu gọn section không chứa bài đang học
+    if (!containsActive) {
+      header.classList.add('collapsed');
+      container.classList.add('collapsed');
+    }
+
+    panelEl.appendChild(container);
+  }
+
+  const idx = allLessons.findIndex(l => l.id === lessonId);
+  document.getElementById('btnPrev').disabled = idx <= 0;
+  document.getElementById('btnNext').disabled = idx >= allLessons.length-1;
+}
+
+// ── SRT ──
+async function loadSRT(lang) {
+  const fileIdMap = { en: lesson.srtEnId, vi: lesson.srtViId, 'vi-en': lesson.srtViEnId };
+  const fileId = fileIdMap[lang];
+  const listEl = document.getElementById('srtList');
+
+  if (!fileId) {
+    listEl.innerHTML = `<div class="srt-empty"><i class="bi bi-card-text" style="font-size:28px;display:block;margin-bottom:8px"></i>Chưa có phụ đề ${lang.toUpperCase()}</div>`;
+    srtData[lang] = [];
+    return;
+  }
+
+  listEl.innerHTML = '<div class="srt-empty" style="padding:20px">Đang tải phụ đề...</div>';
+  try {
+    const raw = await getFileContent(fileId);
+    srtData[lang] = parseSRT(raw);
+    renderSRT(srtData[lang]);
+  } catch (e) {
+    listEl.innerHTML = `<div class="srt-empty" style="color:#F87171">Lỗi tải phụ đề: ${e.message}</div>`;
+  }
+}
+
+function renderSRT(lines) {
+  const listEl = document.getElementById('srtList');
+  if (!lines.length) {
+    listEl.innerHTML = '<div class="srt-empty">File phụ đề trống</div>';
+    return;
+  }
+  listEl.innerHTML = lines.map((l,i) => `
+    <div class="srt-line" id="srt-${i}" onclick="seekTo(${l.startSec})">
+      <span class="srt-time">${l.startTime}</span>
+      <span class="srt-text">${escHtml(l.text)}</span>
+    </div>
+  `).join('');
+}
+
+window.setSrtLang = function(btn, lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLang = lang;
+  if (srtData[lang].length) renderSRT(srtData[lang]);
+  else loadSRT(lang);
+};
+
+// ── Timestamp slider ──
+function onSliderChange() {
+  const val = parseInt(this.value);
+  document.getElementById('tsDisplay').textContent = formatTime(val);
+  highlightSRT(val);
+}
+document.getElementById('tsSlider').addEventListener('input', function() {
+  const val = parseInt(this.value);
+  document.getElementById('tsDisplay').textContent = formatTime(val);
+  highlightSRT(val);
+});
+
+window.seekTo = function(sec) {
+  document.getElementById('tsSlider').value = sec;
+  document.getElementById('tsDisplay').textContent = formatTime(sec);
+  highlightSRT(sec);
+};
+
+function highlightSRT(sec) {
+  const lines = srtData[currentLang];
+  if (!lines.length) return;
+  document.querySelectorAll('.srt-line').forEach(el => el.classList.remove('highlight'));
+  const idx = lines.findIndex(l => sec >= l.startSec && sec <= l.endSec);
+  if (idx >= 0) {
+    const el = document.getElementById('srt-' + idx);
+    el?.classList.add('highlight');
+    el?.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+}
+
+// ── Bottom tabs ──
+window.switchBottom = function(el, id) {
+  document.querySelectorAll('.btab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bc-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('bc-' + id).classList.add('active');
+};
+
+// ── Right tabs ──
+window.switchRight = function(el, id) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => { p.style.display = 'none'; });
+  el.classList.add('active');
+  const panel = document.getElementById('panel-' + id);
+  panel.style.display = (id === 'transcript') ? 'flex' : 'block';
+};
+
+// ── Complete ──
+window.toggleComplete = async function() {
+  isCompleted = !isCompleted;
+  if (isCompleted) {
+    await markLessonComplete(lessonId);
+    toast('Đánh dấu hoàn thành! 🎉', 'success');
+    // Auto next after 1s
+    setTimeout(() => {
+      const idx = allLessons.findIndex(l => l.id === lessonId);
+      if (idx < allLessons.length - 1) goLesson(1);
+    }, 1200);
+  } else {
+    await markLessonIncomplete(lessonId);
+  }
+  updateCompleteBtn();
+
+  // Cập nhật icon check trong sidebar
+  const sideEl = document.querySelector(`.lesson-item[data-lid="${lessonId}"]`);
+  if (sideEl) {
+    const ck = sideEl.querySelector('.l-check');
+    if (ck) {
+      if (isCompleted) {
+        ck.classList.remove('playing'); ck.classList.add('done');
+        ck.innerHTML = '<i class="bi bi-check2"></i>';
+      } else {
+        ck.classList.remove('done'); ck.classList.add('playing');
+        ck.innerHTML = '<i class="bi bi-play-fill" style="font-size:7px"></i>';
+      }
+    }
+    // Cập nhật badge section
+    const container = sideEl.closest('.sec-lessons');
+    if (container) {
+      const total = container.querySelectorAll('.lesson-item').length;
+      const done  = container.querySelectorAll('.l-check.done').length;
+      const secHead = container.previousElementSibling;
+      const badge = secHead?.querySelector('.sec-badge');
+      if (badge) {
+        badge.textContent = `${done}/${total}`;
+        badge.classList.toggle('all-done', done === total);
+      }
+      if (secHead) {
+        secHead.classList.toggle('all-done-sec', done === total);
+        if (done !== total) secHead.classList.toggle('has-active', container.querySelector('.lesson-item.active-lesson') !== null);
+      }
+    }
+  }
+
+  // Update progress
+  const prog = await getCourseProgress(lesson.courseId);
+  document.getElementById('topProgFill').style.width = prog.percent + '%';
+  document.getElementById('topProgText').textContent = prog.percent + '%';
+};
+
+function updateCompleteBtn() {
+  const btn  = document.getElementById('btnComplete');
+  const icon = document.getElementById('completeIcon');
+  const text = document.getElementById('completeText');
+  if (isCompleted) {
+    btn.classList.add('done');
+    icon.className = 'bi bi-check-circle-fill';
+    text.textContent = 'Đã hoàn thành';
+  } else {
+    btn.classList.remove('done');
+    icon.className = 'bi bi-check2-circle';
+    text.textContent = 'Đánh dấu hoàn thành';
+  }
+}
+
+// ── Note ──
+window.saveNote = async function() {
+  await saveNoteFS(lessonId, document.getElementById('noteArea').value);
+  toast('Đã lưu ghi chú', 'success');
+};
+
+// ── Switch lesson (SPA — không reload trang) ──
+async function switchLesson(newId) {
+  if (newId === lessonId) return;
+  const oldId = lessonId;
+  lessonId = newId;
+  history.pushState(null, '', `?id=${newId}`);
+
+  lesson = await findLesson(newId);
+  if (!lesson) return;
+
+  // Nội dung
+  document.title = lesson.title + ' — LearnSpace';
+  document.getElementById('overviewTitle').textContent = lesson.title;
+  document.getElementById('overviewText').textContent = lesson.notes || 'Không có mô tả cho bài học này.';
+  setDriveLink(lesson.videoFileId);
+
+  // Video
+  document.getElementById('videoFrame').src = lesson.videoFileId ? buildEmbedUrl(lesson.videoFileId) : '';
+  setVideoSize();
+
+  // Slider
+  const slider = document.getElementById('tsSlider');
+  slider.value = 0;
+  slider.max = lesson.duration || 100;
+  document.getElementById('tsDisplay').textContent = '00:00';
+  document.getElementById('tsDurDisplay').textContent = lesson.duration ? formatTime(lesson.duration) : '--:--';
+
+  // Progress / note
+  const p = await getLessonProgress(newId);
+  isCompleted = p.completed || false;
+  document.getElementById('noteArea').value = p.note || '';
+  updateCompleteBtn();
+
+  // Resources
+  renderResources(lesson.resources || []);
+
+  // SRT
+  srtData = { en: [], vi: [], 'vi-en': [] };
+  currentLang = 'en';
+  document.querySelectorAll('.lang-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+  document.getElementById('srtList').innerHTML = '<div class="srt-empty"><i class="bi bi-card-text" style="font-size:28px;display:block;margin-bottom:8px"></i>Chưa có phụ đề</div>';
+  loadSRT('en');
+
+  // Cập nhật active state trong sidebar
+  const oldEl = document.querySelector(`.lesson-item[data-lid="${oldId}"]`);
+  if (oldEl) {
+    oldEl.classList.remove('active-lesson');
+    oldEl.querySelector('.l-title')?.classList.remove('active-title');
+    const ck = oldEl.querySelector('.l-check');
+    if (ck && !ck.classList.contains('done')) {
+      ck.classList.remove('playing');
+      ck.innerHTML = ck.dataset.order || '';
+    }
+    const oldMeta = oldEl.querySelector('.l-meta');
+    if (oldMeta) { oldMeta.classList.remove('playing-meta'); oldMeta.innerHTML = oldMeta.dataset.dur || ''; }
+  }
+  const newEl = document.querySelector(`.lesson-item[data-lid="${newId}"]`);
+  if (newEl) {
+    newEl.classList.add('active-lesson');
+    newEl.querySelector('.l-title')?.classList.add('active-title');
+    const ck = newEl.querySelector('.l-check');
+    if (ck && !ck.classList.contains('done')) {
+      ck.classList.add('playing');
+      ck.dataset.order = ck.textContent.trim();
+      ck.innerHTML = '<i class="bi bi-play-fill"></i>';
+    }
+    const newMeta = newEl.querySelector('.l-meta');
+    if (newMeta) {
+      newMeta.dataset.dur = newMeta.innerHTML;
+      newMeta.classList.add('playing-meta');
+      newMeta.innerHTML = `<i class="bi bi-play-fill" style="font-size:9px"></i> Đang xem${newMeta.dataset.dur ? ' · ' + newMeta.textContent.trim() : ''}`;
+    }
+    newEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Nav buttons
+  const idx = allLessons.findIndex(l => l.id === newId);
+  document.getElementById('btnPrev').disabled = idx <= 0;
+  document.getElementById('btnNext').disabled = idx >= allLessons.length - 1;
+
+  // Top progress
+  const prog = await getCourseProgress(lesson.courseId);
+  document.getElementById('topProgFill').style.width = prog.percent + '%';
+  document.getElementById('topProgText').textContent = prog.percent + '%';
+}
+
+// ── Nav ──
+window.goLesson = function(dir) {
+  const idx = allLessons.findIndex(l => l.id === lessonId);
+  const next = allLessons[idx + dir];
+  if (next) switchLesson(next.id);
+};
+
+// ── Drive link ──
+function setDriveLink(fileId) {
+  const driveEl   = document.getElementById('driveLink');
+  const captionEl = document.getElementById('captionLink');
+  if (!driveEl) return;
+  if (fileId) {
+    driveEl.href   = `https://drive.google.com/file/d/${fileId}/view`;
+    driveEl.style.display = 'inline-flex';
+    captionEl.href = `https://drive.google.com/video/captions/edit?id=${fileId}`;
+    captionEl.style.display = 'inline-flex';
+  } else {
+    driveEl.style.display   = 'none';
+    captionEl.style.display = 'none';
+  }
+}
+
+// ── Resources ──
+function renderResources(resources) {
+  const el = document.getElementById('resourceList');
+  if (!resources.length) { el.innerHTML = '<span style="color:var(--text-3)">Không có tài nguyên đính kèm.</span>'; return; }
+  el.innerHTML = resources.map(r => {
+    const icons = { pdf:'<i class="bi bi-file-earmark-pdf-fill" style="color:#DC2626"></i>', html:'<i class="bi bi-filetype-html" style="color:#C2410C"></i>' };
+    const bg    = { pdf:'#FEF2F2', html:'#FFF7ED' };
+    return `<a href="${buildDownloadUrl(r.fileId)}" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:${bg[r.type]||'var(--surface-3)'}">${icons[r.type]||'<i class="bi bi-file-earmark"></i>'}</div>
+      <div><div class="res-name">${escHtml(r.name)}</div><div class="res-type">${r.type}</div></div>
+      <i class="bi bi-download" style="margin-left:auto;color:var(--text-3)"></i>
+    </a>`;
+  }).join('');
+}
+
+// ── Toast ──
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast-msg toast-${type}`;
+  el.innerHTML = `<i class="bi bi-${type==='success'?'check-circle-fill':'info-circle-fill'}"></i> ${msg}`;
+  document.getElementById('toastArea').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Resizer ──
+(function() {
+  const resizer    = document.getElementById('resizer');
+  const rightPanel = document.getElementById('rightPanel');
+  const iframe     = document.getElementById('videoFrame');
+
+  // Overlay che iframe trong lúc kéo để tránh iframe nuốt sự kiện chuột
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;display:none;cursor:col-resize;';
+  document.body.appendChild(overlay);
+
+  let dragging = false, startX = 0, startW = 0, rafId = null;
+
+  resizer.addEventListener('mousedown', e => {
+    dragging = true;
+    startX   = e.clientX;
+    startW   = rightPanel.offsetWidth;
+    resizer.classList.add('dragging');
+    overlay.style.display = 'block';
+    iframe.style.pointerEvents = 'none';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    if (rafId) return; // bỏ qua frame nếu RAF chưa xong
+    rafId = requestAnimationFrame(() => {
+      const newW = Math.min(Math.max(startW - (e.clientX - startX), 220), window.innerWidth - 320);
+      rightPanel.style.width = newW + 'px';
+      rafId = null;
+    });
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+    overlay.style.display = 'none';
+    iframe.style.pointerEvents = '';
+    document.body.style.userSelect = '';
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    setVideoSize(); // cập nhật video 1 lần duy nhất sau khi thả
+  });
+
+  resizer.addEventListener('dblclick', () => {
+    rightPanel.style.width = '360px';
+    setVideoSize();
+  });
+})();
+</script>
+</body>
+</html>

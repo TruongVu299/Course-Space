@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Demo 2 Tab đè lên nhau</title>
+
+    <style>
+        body {
+            font-family: Segoe UI, sans-serif;
+            padding: 40px;
+        }
+
+        /* nút chuyển tab */
+
+        button {
+            padding: 10px 20px;
+            margin-right: 10px;
+            border: none;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        /* khung chứa tab */
+
+        .container {
+            position: relative;
+            width: 400px;
+            height: 200px;
+            border: 2px solid #ddd;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        /* style chung của tab */
+
+        .tab {
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            padding: 30px;
+
+            background: #f1f1f1;
+
+            transition: all 0.3s ease;
+
+            opacity: 0.6;
+        }
+
+        /* tab đang active */
+
+        .tab.active {
+            z-index: 10;
+
+            background: #cce5ff;
+
+            opacity: 1;
+
+            transform: scale(1);
+        }
+
+        /* tab phía dưới */
+
+        .tab.inactive {
+            z-index: 1;
+
+            transform: scale(0.95);
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h2>Demo 2 Tab đè lên nhau</h2>
+
+    <button onclick="showTab('tabA')">
+        Tab A
+    </button>
+
+    <button onclick="showTab('tabB')">
+        Tab B
+    </button>
+
+
+    <div class="container">
+
+        <div id="tabA" class="tab active">
+            <h3>Tab A</h3>
+            <p>Nội dung tab A nằm phía trên khi được chọn</p>
+        </div>
+
+
+        <div id="tabB" class="tab inactive">
+            <h3>Tab B</h3>
+            <p>Nội dung tab B nằm phía trên khi được chọn</p>
+        </div>
+
+    </div>
+
+
+    <script>
+
+        function showTab(tabId) {
+            const tabA = document.getElementById("tabA")
+            const tabB = document.getElementById("tabB")
+
+            tabA.classList.remove("active")
+            tabB.classList.remove("active")
+
+            tabA.classList.add("inactive")
+            tabB.classList.add("inactive")
+
+            document.getElementById(tabId).classList.remove("inactive")
+            document.getElementById(tabId).classList.add("active")
+        }
+
+    </script>
+
+
+</body>
+
+</html>
